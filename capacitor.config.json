@@ -1,0 +1,8 @@
+{
+  "appId": "com.taichannn.battlearena3d",
+  "appName": "3Dバトルアリーナ",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
