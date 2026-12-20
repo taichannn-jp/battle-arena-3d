@@ -3280,5 +3280,5 @@ window.__arena={game:game,start:startBattle,CHARS:CHARS,STAGES:STAGES,
   setLook:function(yaw,pitch){game.lookYaw=yaw;game.lookPitch=pitch;}};
 requestAnimationFrame(frame);
 </script>
-</body>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body>
 </html>
