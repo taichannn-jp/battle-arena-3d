@@ -2613,12 +2613,13 @@ function triggerCounter(def,att){
     var dir=new THREE.Vector3(dx,0,dz);
     if(dir.lengthSq()<0.01)dir.set(Math.sin(def.face),0,Math.cos(def.face));
     dir.normalize();
-    def.attack={kind:"tilt",t:0.12,data:{start:0.05,active:0.2,rec:0.25,range:3.2,arc:2.0},hitTimes:{}};
+    def.attack={kind:"tilt",t:0.12,data:{start:0.05,active:0.2,rec:0.25,range:3.2,arc:2.0,dmg:0,kb:0,kbs:0,up:0.4},hitTimes:{}};
     applyHit(def,att,16*effPower(def),9.2,0.14,0.54,{dir:dir,big:true,color:0x7fe7ff,noCounter:true,unblockable:true});
   }
 }
 function applyHit(att,def,dmg,kbBase,kbScale,angleUp,opts){
   opts=opts||{};
+  if(!isFinite(dmg))dmg=0; if(!isFinite(kbBase))kbBase=0; if(!isFinite(kbScale))kbScale=0; if(angleUp!=null&&!isFinite(angleUp))angleUp=0.42;
   if(!def||def.dead||def.starT>0)return false;
   if(def.rolling>0){
     if(def.dodgeCueCd<=0){
