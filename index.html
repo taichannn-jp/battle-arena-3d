@@ -2639,6 +2639,18 @@ function applyHit(att,def,dmg,kbBase,kbScale,angleUp,opts){
     return true;
   }
   if(att&&att!==def)def.lastAttacker=att;
+  /* stale-move decay: repeating the same move on the same target
+     quickly loses damage and hitstun, so one move cannot lock */
+  var staleF=1;
+  if(att&&att!==def&&dmg>0){
+    var skey=(opts.moveKey||(att.attack?att.attack.kind:(opts.proj?"proj":"hit")))+":"+def.idx;
+    var nowS=performance.now()/1000;
+    if(att.staleKey===skey&&nowS-(att.staleT||0)<2.6){att.staleN=(att.staleN||0)+1;}
+    else{att.staleKey=skey;att.staleN=0;}
+    att.staleT=nowS;
+    staleF=Math.max(0.42,1-att.staleN*0.2);
+    dmg*=staleF;
+  }
   var futonBlocked=def.futonT>0&&!opts.unblockable;
   var guarded=(def.guarding&&def.grounded&&!opts.unblockable)||futonBlocked;
   var hp=new THREE.Vector3(def.pos.x,def.pos.y+1.25*def.ch.scale,def.pos.z);
@@ -2684,7 +2696,7 @@ function applyHit(att,def,dmg,kbBase,kbScale,angleUp,opts){
   }
   addUltGauge(def,dmg*1.35*((att&&att.gaugeLowT>0)?0.25:1));
   var rage=att?1+clamp((att.percent-35)/115,0,1)*0.1:1;
-  var kb=(kbBase+def.percent*kbScale)*rage/effWeight(def);
+  var kb=(kbBase+def.percent*Math.max(kbScale,kbBase>0?0.085:0))*rage/effWeight(def);
   var dir;
   if(opts.dir)dir=opts.dir.clone();
   else if(att)dir=new THREE.Vector3(Math.sin(att.face),0,Math.cos(att.face));
@@ -2694,7 +2706,7 @@ function applyHit(att,def,dmg,kbBase,kbScale,angleUp,opts){
   var upMul=0.5+clamp(kb/16,0,0.85);
   def.vel.y=Math.max(def.vel.y,0)+kb*(angleUp==null?0.42:angleUp)*upMul;
   def.grounded=false;
-  def.hitstun=Math.max(def.hitstun,clamp(0.14+kb*0.024,0.18,1.1));
+  def.hitstun=Math.max(def.hitstun,clamp((0.14+kb*0.024)*staleF,0.1,0.85));
   def.tumble=kb>8.5;def.hurtT=0.36;
   def.attack=null; def.chargeT=-1; def.flashT=0.14;
   if(def.holding==="bomb"&&Math.random()<0.6)dropHeldBomb(def);
@@ -2721,7 +2733,7 @@ function applyHit(att,def,dmg,kbBase,kbScale,angleUp,opts){
 
   var hs=tier===1?0.036:tier===2?0.078:tier===3?0.145:0.23;
   if(opts.proj)hs*=0.6;
-  hitstop=Math.max(hitstop,hs);
+  hitstop=Math.min(0.16,Math.max(hitstop,hs));
   var nowMs=performance.now();
   def.vibeUntil=nowMs+hs*1000;def.vibeAmp=clamp(0.02+tier*0.018,0.025,0.095);
   if(att&&!opts.proj){att.vibeUntil=nowMs+hs*1000;att.vibeAmp=def.vibeAmp*0.45;}
@@ -2824,7 +2836,7 @@ function tryMeleeHit(att){
     var ang=Math.atan2(dx,dz);
     if(Math.abs(angDiff(ang,att.face))>a.data.arc)return;
     if(applyHit(att,def,a.data.dmg,a.data.kb,a.data.kbs,a.data.up,
-        {big:a.data.big,color:att.swordT>0?0x57d8ff:undefined})){
+        {big:a.data.big,moveKey:att.ch.id+":"+a.kind,color:att.swordT>0?0x57d8ff:undefined})){
       a.hitTimes[def.idx]=a.t;
       if(a.kind==="weak"){att.combo=(att.combo+1)%3;att.comboWindow=0.55;}
     }
@@ -3170,10 +3182,10 @@ function doSpecial(f){
     f.attack={kind:"cast",t:0,data:{start:0,active:0.01,rec:0.36,range:0,arc:0},hitTimes:{}};
     SFX.shoot();
   }else if(ch.id==="hikari"){
-    f.specialCd=1.15;
+    f.specialCd=0.65;
     f.barrierT=0.8;
     barrierPulse(f,p,f.healCd<=0);
-    if(f.healCd<=0)f.healCd=3.4;
+    if(f.healCd<=0)f.healCd=2.2;
     f.attack={kind:"cast",t:0,data:{start:0,active:0.01,rec:0.3,range:0,arc:0},hitTimes:{}};
   }else if(ch.id==="yuna"){
     f.specialCd=1.4;
@@ -3781,8 +3793,7 @@ function updateFighter(f,inp,dt,st){
   if(canAct&&f.attack){
     var ac=f.attack,pastActive=ac.t>=ac.data.start+ac.data.active;
     var landedHit=Object.keys(ac.hitTimes).length>0;
-    var canCancel=(ac.kind==="weak"&&pastActive&&(landedHit||ac.t>=ac.data.start+ac.data.active+ac.data.rec*0.35))||
-                  (ac.kind==="tilt"&&pastActive&&landedHit);
+    var canCancel=(ac.kind==="weak"&&(ac.comboStep||0)<2&&pastActive&&(landedHit||ac.t>=ac.data.start+ac.data.active+ac.data.rec*0.35));
     if(inp.ult&&f.ultGauge>=100){f.attack=null;}
     else if(canCancel&&(inp.atkDown||inp.special||(inp.guardPressed&&moving&&f.rollCd<=0)||inp.jump)){
       f.attack=null;
@@ -3965,6 +3976,16 @@ function updateFighter(f,inp,dt,st){
   if(f.vel.y<=0&&gh.plat&&f.pos.y<=gh.y+0.02&&prevY>=gh.y-0.6){
     if(!wasGrounded){
       var fallSpd=-f.vel.y;
+      /* ukemi: landing while in hitstun with a direction/guard held
+         rolls out instead of lying in hitstun */
+      if((f.hitstun>0||f.tumble)&&fallSpd>2.5&&(inp.guardPressed||inp.guard||moving)){
+        var ux=moving?inp.mx/Math.max(moveLen,0.01):(Math.hypot(f.vel.x,f.vel.z)>0.5?f.vel.x/Math.hypot(f.vel.x,f.vel.z):Math.sin(f.face));
+        var uz=moving?inp.mz/Math.max(moveLen,0.01):(Math.hypot(f.vel.x,f.vel.z)>0.5?f.vel.z/Math.hypot(f.vel.x,f.vel.z):Math.cos(f.face));
+        f.hitstun=0;f.tumble=false;f.landLag=0;f.rolling=0.34;f.rollCd=Math.max(f.rollCd,0.5);
+        f.invuln=Math.max(f.invuln,0.3);f.vel.x=ux*10.5;f.vel.z=uz*10.5;
+        burst(f.pos.clone().add(new THREE.Vector3(0,0.3,0)),0x9fd8ff,10,2.8,0.32,0.26);
+        SFX.dodge();
+      }
       if(fallSpd>5){
         f.landLag=Math.max(f.landLag,clamp((fallSpd-5)*0.014,0.05,0.24)+
           (f.attack&&f.attack.kind==="air"?0.09:0));
@@ -4381,7 +4402,7 @@ function aiInput(cpu,dt,st){
     var pvx=projThreat.vel.x,pvz=projThreat.vel.z,pvl=Math.hypot(pvx,pvz)||1;
     var sx=-pvz/pvl*ai.strafeDir,sz=pvx/pvl*ai.strafeDir;
     inp.mx=sx;inp.mz=sz;
-    if(bestPd<4.5&&cpu.rollCd<=0&&Math.random()<0.45+diff.aggro*0.4){
+    if(bestPd<5.5&&cpu.rollCd<=0&&Math.random()<0.6+diff.aggro*0.4){
       inp.guard=true;inp.guardPressed=true;ai.dodgeT=0.35;
       return inp;
     }else if(bestPd<6.8&&cpu.grounded&&ai.jumpCd<=0&&Math.random()<0.65){
@@ -4397,6 +4418,20 @@ function aiInput(cpu,dt,st){
       if(cpu.grounded&&ai.jumpCd<=0){inp.jump=true;ai.jumpCd=0.6;}
       return inp;
     }
+  }
+  // airborne defence: air-dodge out of hitstun, ukemi on landing
+  if(!cpu.grounded&&cpu.hitstun>0){
+    var awayX=-dx/(dist||1),awayZ=-dz/(dist||1);
+    var spx2=-dz/(dist||1)*ai.strafeDir,spz2=dx/(dist||1)*ai.strafeDir;
+    inp.mx=awayX*0.6+spx2*0.7;inp.mz=awayZ*0.6+spz2*0.7;
+    var il=Math.hypot(inp.mx,inp.mz)||1;inp.mx/=il;inp.mz/=il;
+    if(cpu.vel.y<-3.5){inp.guard=true;inp.guardPressed=true;}
+    return inp;
+  }
+  if(!cpu.grounded&&cpu.hitstun<=0&&cpu.rollCd<=0&&dist<4.5&&pl.attack&&Math.random()<0.5+diff.aggro*0.4){
+    var adx=-dz/(dist||1)*ai.strafeDir,adz=dx/(dist||1)*ai.strafeDir;
+    inp.mx=adx;inp.mz=adz;inp.guard=true;inp.guardPressed=true;ai.dodgeT=0.4;
+    return inp;
   }
   // use Ultimate Gauge when ready and opponent is in sight/range
   if(cpu.ultGauge>=100&&canSee&&dist<11&&cpu.grounded&&Math.random()<0.3+diff.aggro*0.5){
@@ -5537,7 +5572,8 @@ function releasePointer(pointerId){
       var now=performance.now();
       if(now-lastCanvasClick<320){
         lastCanvasClick=0;
-        inputBuf.sp=0.22;btnState.spBuf=16;
+        if(game.player&&game.player.ultGauge>=100){inputBuf.ult=0.22;btnState.ultBuf=16;}
+        else{inputBuf.sp=0.22;btnState.spBuf=16;}
         if(game.player&&game.player.attack&&game.player.attack.t<0.35&&
            (game.player.attack.kind==="weak"||game.player.attack.kind==="tilt"||game.player.attack.kind==="cast"||game.player.attack.kind==="air")){
           game.player.attack=null;game.player.chargeT=-1;
