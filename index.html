@@ -507,6 +507,7 @@
     clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .seg.wrap6{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 .seg.wrap6 button{white-space:nowrap}
+@media (orientation:landscape){.seg.wrap6{display:flex;gap:0}#diffSeg.wrap6 button{padding-left:5px;padding-right:5px;font-size:11px;min-width:0}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon.svg"></head>
 <body>
@@ -517,7 +518,7 @@
   <div id="opLogo">
     <div class="en">BATTLE ARENA</div>
     <h1>3Dバトル<span class="a">アリーナ</span></h1>
-    <div class="sub">32人のファイター、7つの舞台</div>
+    <div class="sub"><span id="subCount">32人のファイター、7つの舞台</span></div>
   </div>
   <div id="opCard">
     <div class="no"></div>
@@ -725,10 +726,11 @@
 <div id="err"></div>
 <!--DATA_BEGIN-->
 <script src="three.bundle.js?v=91787256"></script>
-<script src="data1.js?v=a1ce8def"></script>
-<script src="data2.js?v=8802c7d2"></script>
-<script src="data3.js?v=0b0f88f7"></script>
-<script src="data4.js?v=4b801f20"></script>
+<script src="data1.js?v=015395f8"></script>
+<script src="data2.js?v=d2c509ed"></script>
+<script src="data3.js?v=8822faa3"></script>
+<script src="data4.js?v=0b0f88f7"></script>
+<script src="data5.js?v=564e5d0b"></script>
 <!--DATA_END-->
 <script>
 "use strict";
@@ -1234,7 +1236,7 @@ function cone(r,h,color,seg,kind){var m=new THREE.Mesh(new THREE.ConeGeometry(r,
    alone animates them. Any load/parse failure falls back to the
    procedural model below. */
 /*FP_BEGIN*/
-var IMG_BANK={},FACE_BAND={"sora":{"b":211,"s":332},"kage":{"b":216,"s":334},"mira":{"b":205,"s":330},"rin":{"b":215,"s":327},"sera":{"b":210,"s":333},"garu":{"b":103,"s":291},"kai":{"b":219,"s":314},"hikari":{"b":215,"s":333},"yuna":{"b":213,"s":333},"nox":{"b":196,"s":333},"raiga":{"b":215,"s":316},"alma":{"b":212,"s":314},"leo":{"b":208,"s":321},"shion":{"b":218,"s":333},"gil":{"b":216,"s":312},"celes":{"b":212,"s":333},"neon":{"b":215,"s":333},"neru":{"b":219,"s":333},"ryuga":{"b":216,"s":317},"tetsu":{"b":221,"s":314},"fubuki":{"b":214,"s":333},"jin":{"b":223,"s":312},"momo":{"b":209,"s":323},"bran":{"b":215,"s":334},"suzu":{"b":214,"s":327},"kuro":{"b":220,"s":333},"dori":{"b":213,"s":325},"homura":{"b":218,"s":323}};
+var IMG_BANK={},FACE_BAND={"sora":{"b":211,"s":332},"kage":{"b":216,"s":334},"mira":{"b":205,"s":330},"rin":{"b":215,"s":326},"sera":{"b":209,"s":333},"garu":{"b":161,"s":319},"kai":{"b":219,"s":314},"hikari":{"b":215,"s":333},"yuna":{"b":213,"s":333},"nox":{"b":217,"s":333},"raiga":{"b":218,"s":316},"alma":{"b":214,"s":319},"leo":{"b":209,"s":321},"shion":{"b":203,"s":333},"gil":{"b":219,"s":312},"celes":{"b":212,"s":333},"neon":{"b":215,"s":333},"neru":{"b":219,"s":333},"ryuga":{"b":195,"s":313},"tetsu":{"b":221,"s":315},"fubuki":{"b":215,"s":333},"jin":{"b":217,"s":312},"momo":{"b":209,"s":323},"bran":{"b":215,"s":334},"suzu":{"b":214,"s":327},"kuro":{"b":220,"s":333},"dori":{"b":213,"s":324},"homura":{"b":215,"s":323},"gen":{"b":219,"s":309},"vera":{"b":217,"s":328},"rocco":{"b":220,"s":329},"kasumi":{"b":216,"s":333},"aiko":{"b":217,"s":333},"doc":{"b":222,"s":309},"riff":{"b":202,"s":322},"ran":{"b":190,"s":330},"shobu":{"b":218,"s":309},"tetsuji":{"b":218,"s":312},"vamp":{"b":217,"s":313},"trick":{"b":217,"s":321},"imp":{"b":212,"s":313}};
 /*FP_END*/
 var glbTemplates={},glbState={}; // id -> "loading"|"ok"|"fail"
 /* shared detail normal per kind, flipped for glTF UVs (flipY=false)
@@ -2050,10 +2052,10 @@ function buildStage(id){
       plat(st.platforms,p[0],p[1],p[2],11.4,11.4,null,0,true);
     });
     [[-12,-12],[14,10],[-14,12]].forEach(function(p){
-      var trunk=cyl(0.46,0.65,3.4,0x6a4a2e,10,0.95); trunk.position.set(p[0],1.7,p[1]); g.add(trunk);
-      var crown=sph(2.5,0x357a30,0.95,"foliage"); crown.position.set(p[0],4.5,p[1]); g.add(crown);
-      var crown2=sph(1.7,0x43913c,0.95,"foliage"); crown2.position.set(p[0]+1.4,3.8,p[1]+0.6); g.add(crown2);
-      var crown3=sph(1.4,0x2e6b2a,0.95,"foliage"); crown3.position.set(p[0]-1.3,3.9,p[1]-0.5); g.add(crown3);
+      var trunk=cyl(0.46,0.65,3.4,0x6a4a2e,10,0.95); trunk.position.set(p[0],1.7,p[1]); trunk.userData.seeTrunk=0.65; g.add(trunk);
+      var crown=sph(2.5,0x357a30,0.95,"foliage"); crown.position.set(p[0],4.5,p[1]); crown.userData.seeThrough=2.5; g.add(crown);
+      var crown2=sph(1.7,0x43913c,0.95,"foliage"); crown2.position.set(p[0]+1.4,3.8,p[1]+0.6); crown2.userData.seeThrough=1.7; g.add(crown2);
+      var crown3=sph(1.4,0x2e6b2a,0.95,"foliage"); crown3.position.set(p[0]-1.3,3.9,p[1]-0.5); crown3.userData.seeThrough=1.4; g.add(crown3);
       wall(st.walls,p[0],p[1],1.4,1.4,3.8,0);
     });
     var rock=cone(2.6,3.6,0x8d929c,7); rock.position.set(9,1.8,-14); g.add(rock);
@@ -2213,7 +2215,7 @@ function buildStage(id){
       st.slippery.push({x:p[0],z:p[1],r:p[2]});
     });
     [[-16,-14],[16,14],[-18,12],[18,-16],[0,-21]].forEach(function(p){
-      var trunk=cyl(0.45,0.62,2.4,0x5a4028,10,0.95);trunk.position.set(p[0],1.2,p[1]);g.add(trunk);
+      var trunk=cyl(0.45,0.62,2.4,0x5a4028,10,0.95);trunk.position.set(p[0],1.2,p[1]);trunk.userData.seeTrunk=0.62;g.add(trunk);
       var c1=cone(2.3,4.2,0x2e6b4a,14);c1.position.set(p[0],4.2,p[1]);g.add(c1);
       var c2=cone(1.7,3.2,0x357a54,14);c2.position.set(p[0],6.2,p[1]);g.add(c2);
       var capS=cone(0.95,1.5,0xffffff,12);capS.position.set(p[0],7.5,p[1]);g.add(capS);
@@ -2535,6 +2537,8 @@ function decorateStage(st,id){
         wing.position.x=sd*0.66;wing.rotation.z=sd*0.42;gu.add(wing);});
       bg.add(gu);st.gulls.push({g:gu,a:rand(0,6.28),r:rand(34,54),y:rand(14,24),sp:rand(0.14,0.24)});}
     ambient(0xdff2fb,110,0.13,-0.7,1.2,0.45);
+  }else if(id==="temple"){
+    ambient(0xffb060,120,0.12,-0.3,0.5,0.5);
   }else{ /* ruins */
     clouds(7,24,88,0xeef4e2,0.45);
     for(i=0;i<9;i++){a=i/9*6.28+0.3;r=rand(88,145);
@@ -3159,7 +3163,7 @@ function aimFace(f,o){
   f.face=Math.atan2(o.pos.x+o.vel.x*k-f.pos.x,o.pos.z+o.vel.z*k-f.pos.z);
 }
 function startAttack(f,kind,charge,dir){
-  if(f.isPlayer&&game.viewMode==="fps"&&dir!=="b"&&/^(weak|tilt|smash|air|grab)$/.test(kind)&&!(f.lockT>0)){
+  if(f.isPlayer&&game.viewMode==="fps"&&dir!=="b"&&/^(weak|tilt|smash|air|grab|thrust|blunt)$/.test(kind)&&!(f.lockT>0)){
     var lo=nearestOpponent(f);
     if(lo&&Math.hypot(lo.pos.x-f.pos.x,lo.pos.z-f.pos.z)<4.4&&Math.abs(lo.pos.y-f.pos.y)<4&&
        Math.abs(angDiff(Math.atan2(lo.pos.x-f.pos.x,lo.pos.z-f.pos.z),f.face))<1.9)lockOn(f,lo,0.26);
@@ -4110,14 +4114,7 @@ function fireUlt(f){
     if(ch.id==="volt"){
       var from=new THREE.Vector3(f.pos.x+fx*1.0,f.pos.y+1.4,f.pos.z+fz*1.0);
       var to=new THREE.Vector3(f.pos.x+fx*cosAp*24,from.y+sinAp*24,f.pos.z+fz*cosAp*24);
-      beamFx(from,to,0xffcf3f);beamFx(from,to,0xffffff);SFX.laser();
-      game.fighters.forEach(function(o){
-        if(o===f||o.dead)return;
-        var dx=o.pos.x-f.pos.x,dz=o.pos.z-f.pos.z,dist=Math.hypot(dx,dz);
-        if(dist<24&&Math.abs(angDiff(Math.atan2(dx,dz),f.face))<0.36&&Math.abs(o.pos.y-f.pos.y)<3.5&&!strikeBlock(from.x,from.y,from.z,o.pos.x,o.pos.y+1.05,o.pos.z,true)){
-          applyHit(f,o,22*p,10.5,0.14,0.55,{dir:new THREE.Vector3(fx,0,fz),big:true,color:0xffcf3f,unblockable:true,reach:true});
-        }
-      });
+      gigaStart(f);
     }else{
       [-0.45,-0.3,-0.15,0,0.15,0.3,0.45].forEach(function(off){
         var a=f.face+off,ox=Math.sin(a),oz=Math.cos(a);
@@ -4128,7 +4125,7 @@ function fireUlt(f){
       });
       SFX.shoot();
     }
-    f.attack={kind:"cast",t:0,data:{start:0,active:0.01,rec:0.35,range:0,arc:0},hitTimes:{}};
+    if(ch.id!=="volt")f.attack={kind:"cast",t:0,data:{start:0,active:0.01,rec:0.35,range:0,arc:0},hitTimes:{}};
   }else if(ch.id==="hikari"){
     f.barrierT=1.4;
     shockRing(f.pos.clone(),0xffd9e2,9.0);
@@ -4655,8 +4652,8 @@ function updateFighter(f,inp,dt,st){
     if(!fpsPlayer&&opp&&Math.hypot(opp.pos.x-f.pos.x,opp.pos.z-f.pos.z)<(bowman(f)?12:4.4))aimFace(f,opp);
     else if(!fpsPlayer&&moving)f.face=Math.atan2(inp.mx,inp.mz);
     var gd=attackDir(f,inp,opp);
-    if((moving&&moveLen>0.75||gd==="u"||gd==="d")&&!inp.hold){startAttack(f,"tilt",0,gd);f.attackCd=0.1;f.guarding=false;f.tapHold=0;}
-    else{f.chargeT=0;f.chargeDir=inp.hold?gd:null;f.guarding=false;}
+    if((moving&&moveLen>0.75||gd==="u"||gd==="d")&&!inp.hold&&!inp.alt&&!(inp.atkHeld&&bowman(f))){startAttack(f,"tilt",0,gd);f.attackCd=0.1;f.guarding=false;f.tapHold=0;}
+    else{f.chargeT=0;f.chargeStyle=inp.alt||null;f.chargeDir=inp.hold||(inp.alt&&(gd==="u"||gd==="d"))?gd:null;f.guarding=false;}
     if(f.isPlayer){btnState.atkBuf=0;if(typeof inputBuf!=="undefined")inputBuf.atk=0;}
   }
   /* a strong attack that is kept pressed turns into a charge of the same direction */
@@ -4666,31 +4663,34 @@ function updateFighter(f,inp,dt,st){
   }
   if(f.chargeT>=0&&!f.remote){
     f.chargeT+=dt;
-    if(inp.jump||inp.dir==="u"){f.chargeDir="u";if(f.isPlayer){btnState.jumpBuf=0;inputBuf.jump=0;}}
+    if((inp.jump&&(f.grounded||!bowman(f)))||inp.dir==="u"){f.chargeDir="u";if(f.isPlayer){btnState.jumpBuf=0;inputBuf.jump=0;}}
     else if(inp.guard||inp.dir==="d")f.chargeDir="d";
     if(f.chargeT>0.32&&Math.random()<0.5)
       burst(f.pos.clone().add(new THREE.Vector3(Math.sin(f.face)*0.9,1.3,Math.cos(f.face)*0.9)),
         0xffd34d,2,1.2,0.25,0.3,0.5);
-    if(inp.atkUp||f.chargeT>0.95){
+    if(inp.atkHeld?f.chargeT>6:(inp.atkUp||f.chargeT>0.95)){ /* 押している間は溜め、離したら出る */
       var c=clamp((f.chargeT-0.3)/0.6,0,1);
       if(!fpsPlayer&&bowman(f)&&opp&&Math.hypot(opp.pos.x-f.pos.x,opp.pos.z-f.pos.z)<12)aimFace(f,opp);
       if(f.chargeDir!=="u"&&f.chargeDir!=="d"){
         var cl=Math.hypot(inp.mx,inp.mz);f.chargeDir=inp.dir||(cl>0.5&&(inp.mx*Math.sin(f.face)+inp.mz*Math.cos(f.face))/cl<-0.55?"b":f.chargeDir==="b"&&!f.isPlayer?"b":null);}
-      if(f.chargeT<0.3)startAttack(f,f.chargeDir?"tilt":"weak",0,f.chargeDir);
+      if(f.chargeStyle)startAttack(f,f.chargeStyle,c,f.chargeDir==="u"||f.chargeDir==="d"?f.chargeDir:null);
+      else if(f.chargeT<0.3)startAttack(f,f.chargeDir?"tilt":"weak",0,f.chargeDir);
       else startAttack(f,"smash",c,f.chargeDir);
-      f.chargeDir=null;
+      f.chargeDir=null;f.chargeStyle=null;
       f.chargeT=-1;f.attackCd=0.12;
       if(f.isPlayer){btnState.atkUpBuf=0;if(typeof inputBuf!=="undefined")inputBuf.atkUp=0;}
     }
     if(!canAct)f.chargeT=-1;
   }
   // air attack
-  if(canAct&&inp.atkDown&&!f.grounded&&!f.attack&&f.attackCd<=0&&f.holding!=="bomb"){
+  if(canAct&&inp.atkDown&&!f.grounded&&!f.attack&&f.attackCd<=0&&f.holding!=="bomb"&&f.chargeT<0){
     if(!fpsPlayer&&opp&&Math.hypot(opp.pos.x-f.pos.x,opp.pos.z-f.pos.z)<(bowman(f)?12:4.4))aimFace(f,opp);
     var adir=attackDir(f,inp,opp);
     if(f.jumpAge<0.12&&f.vel.y>0){ /* jump + attack together = rising strong attack from the ground */
       f.vel.y=Math.min(f.vel.y,5.2);startAttack(f,"tilt",0,"u");
-    }else startAttack(f,"air",0,adir);
+    }else if(inp.alt)startAttack(f,inp.alt,0,adir==="u"||adir==="d"?adir:null);
+    else if(inp.atkHeld&&bowman(f)){f.chargeT=0;f.chargeStyle=null;f.chargeDir=null;}
+    else startAttack(f,"air",0,adir);
     f.attackCd=0.15;if(f.isPlayer){btnState.atkBuf=0;if(typeof inputBuf!=="undefined")inputBuf.atk=0;}
   }
   /* special: still = signature, stick = side special, airborne = rising
@@ -4716,7 +4716,7 @@ function updateFighter(f,inp,dt,st){
   }
 
   // jump (multi-jump: default 2, Celes has 5)
-  if(canAct&&inp.jump&&f.rolling<=0&&f.chargeT<0){
+  if(canAct&&inp.jump&&f.rolling<=0&&(f.chargeT<0||(!f.grounded&&bowman(f)))){
     var maxJ=f.ch.maxJumps||2;
     if(f.grounded){f.jumpAge=0;f.vel.y=f.ch.jump;f.grounded=false;f.jumps=maxJ-1;f.squashT=-0.22;f.wingFlapT=0.32;SFX.jump();
       if(f.isPlayer){btnState.jumpBuf=0;if(typeof inputBuf!=="undefined")inputBuf.jump=0;}
@@ -4744,7 +4744,7 @@ function updateFighter(f,inp,dt,st){
             if(sdir.lengthSq()<0.01)sdir.set(1,0,0);sdir.normalize();
             applyHit(f,o,10*effPower(f),6.4,0.11,0.62,{dir:sdir,big:true,color:0xff8a5d});
           }});
-      }else if(a.kind!=="cast"&&a.kind!=="slam"&&a.kind!=="throw"){
+      }else if(a.kind!=="cast"&&a.kind!=="slam"&&a.kind!=="throw"&&a.kind!=="beam"){
         tryMeleeHit(f);
       }
     }
@@ -4762,7 +4762,7 @@ function updateFighter(f,inp,dt,st){
   if(f.speedT>0)speed*=1.45;
   if(f.nightBuffT>0)speed*=1.18;
   if(f.dragonForm)speed*=1.08;
-  if(f.guarding||f.chargeT>=0)speed=0;
+  if(f.guarding||(f.chargeT>=0&&f.grounded))speed=0;
   if(f.landLag>0)speed*=0.3;
   if(f.attack&&f.grounded&&f.attack.kind!=="spin"&&f.attack.kind!=="flurry"&&f.attack.kind!=="dash"&&f.attack.kind!=="rush")speed*=0.12;
   var slippery=false;
@@ -4999,7 +4999,7 @@ function animateDragon(f,dt,t){
   var d=f.dragon;if(!d)return;
   var a=f.attack,sp=Math.hypot(f.vel.x,f.vel.z),run=clamp(sp/8,0,1),air=f.grounded?0:1;
   var lunge=0,rear=0,yaw=0,whip=0,open=f.breathT>0?.85:0.08+Math.max(0,Math.sin(t*1.3)-.8)*.6,roll=0,kind=a?a.kind:null;
-  if(f.chargeT>=0){rear=clamp(f.chargeT/.9,0,1);open=.25+rear*.5;}
+  if(f.chargeT>=0||f.spCharge||f.ultCharge){rear=clamp(f.chargeT>=0?f.chargeT/.9:chargeLevel((f.spCharge||f.ultCharge).t),0,1);open=.25+rear*.5;}
   else if(a&&kind!=="cast"){
     var st=Math.max(a.data.start,.01),u=clamp(a.t/st,0,1),v=clamp((a.t-st)/a.data.active,0,1),w=clamp((a.t-st-a.data.active)/Math.max(a.data.rec,.01),0,1);
     var hit=v>0?(1-w)*Math.min(1,v*3):0,wd=v>0?0:u,cs=(a.comboStep||0)%3;
@@ -5388,6 +5388,8 @@ function moveFor(f,a){
     case "dash":case "rush":n=p.dash;break;
     case "spin":n="airspin";break;
     case "slam":n="slam";break;
+    case "thrust":n=a.data.c>0.4?"lance":"thrust";break;
+    case "blunt":n=a.data.c>0.4?"over2":"cross";break;
     case "cast":n=p.cast;break;
     default:n="cross";
   }
@@ -7328,7 +7330,7 @@ window.addEventListener("keydown",function(e){
   if(!keys[e.code]){
     pressed[e.code]=true;
     if(e.code==="Space")inputBuf.jump=0.22;
-    if(e.code==="KeyJ"){inputBuf.atk=0.22;inputBuf.atkUp=0;}
+    if(e.code==="KeyJ"||e.code==="KeyI"){inputBuf.atk=0.22;inputBuf.atkUp=0;btnState.alt=e.code==="KeyI";}
     if(e.code==="KeyK")inputBuf.sp=0.22;
     if(e.code==="KeyU"||e.code==="KeyX")inputBuf.ult=0.22;
     if(e.code==="KeyL"||e.code==="ShiftLeft"||e.code==="ShiftRight")inputBuf.guard=0.22;
@@ -7336,7 +7338,7 @@ window.addEventListener("keydown",function(e){
   keys[e.code]=true;audio();
 });
 window.addEventListener("keyup",function(e){
-  if(e.code==="KeyJ")inputBuf.atkUp=0.22;
+  if(e.code==="KeyJ"||e.code==="KeyI")inputBuf.atkUp=0.22;
   keys[e.code]=false;
 });
 var stick={x:0,y:0,id:null};
@@ -7396,7 +7398,7 @@ function releasePointer(pointerId){
         }
       }else{
         lastCanvasClick=now;
-        inputBuf.atk=0.22;inputBuf.atkUp=0.22;
+        inputBuf.atk=0.22;inputBuf.atkUp=0.22;btnState.alt=false;
         btnState.atkBuf=14;btnState.atkUpBuf=18;
       }
     }else if(p.btn===2){
@@ -7432,7 +7434,7 @@ function bindBtn(id,name,fixed){
     var first=roleCount(name)===0;
     claimPointer(e,name,el);
     if(fixed)activePointers[e.pointerId].fixed=true;
-    if(name==="atk"&&first){btnState.atk=true;btnState.atkBuf=14;btnState.atkUpBuf=0;inputBuf.atk=0.22;inputBuf.atkUp=0;}
+    if(name==="atk"&&first){btnState.alt=!!fixed;btnState.atk=true;btnState.atkBuf=14;btnState.atkUpBuf=0;inputBuf.atk=0.22;inputBuf.atkUp=0;}
     if(name==="sp"){btnState.spBuf=16;inputBuf.sp=0.22;}
     if(name==="ult"){btnState.ultBuf=16;inputBuf.ult=0.22;}
     if(name==="jump"){btnState.jumpBuf=14;inputBuf.jump=0.22;}
@@ -7542,10 +7544,12 @@ function playerInput(){
     special:!!pressed.KeyK||btnState.spBuf>0||inputBuf.sp>0,
     ult:!!pressed.KeyU||!!pressed.KeyX||btnState.ultBuf>0||inputBuf.ult>0,
     guard:!!(keys.KeyL||keys.ShiftLeft||keys.ShiftRight)||btnState.guard||inputBuf.guard>0,
-    dir:btnState.dirT>0?btnState.dir:null,atkHeld:!!keys.KeyJ||btnState.atk,
+    dir:btnState.dirT>0?btnState.dir:null,atkHeld:!!keys.KeyJ||!!keys.KeyI||btnState.atk,
+    spHeld:!!keys.KeyK||roleCount("sp")>0,ultHeld:!!keys.KeyU||!!keys.KeyX||roleCount("ult")>0,
+    alt:btnState.alt&&altStyle!=="normal"?altStyle:null,
     guardPressed:!!pressed.KeyL||!!pressed.ShiftLeft||!!pressed.ShiftRight||btnState.guardPressed||inputBuf.guard>0};
   inp.atkUp=btnState.atkUpBuf>0||inputBuf.atkUp>0||
-    (game.player&&game.player.chargeT>=0&&!keys.KeyJ&&!btnState.atk);
+    (game.player&&game.player.chargeT>=0&&!keys.KeyJ&&!keys.KeyI&&!btnState.atk);
   return inp;
 }
 function clearPressed(dt){
@@ -8273,10 +8277,10 @@ function opEnter(seg){
 function opLayoutEnsemble(t){
   var portrait=window.innerHeight>window.innerWidth;
   if(portrait){
-    var pRows=[6,6,6,7,7],pIdx=0;
+    var pRows=splitRows(CHARS.length,7),pIdx=0;
     for(var pr=0;pr<pRows.length;pr++){
       var pCount=pRows[pr];
-      var pStep=pCount===7?1.08:1.2;
+      var pStep=Math.min(1.2,7.6/pCount);
       for(var pc=0;pc<pCount&&pIdx<CHARS.length;pc++,pIdx++){
         var m=opModel(pIdx);
         var x=(pc-(pCount-1)/2)*pStep+(pr%2?0.16:-0.16);
@@ -8289,10 +8293,10 @@ function opLayoutEnsemble(t){
       }
     }
   }else{
-    var rows=[10,11,11],idx=0;
+    var rows=splitRows(CHARS.length,12),idx=0;
     for(var r=0;r<rows.length;r++){
       var count=rows[r];
-      var step=r===0?1.36:(r===1?1.4:1.5);
+      var step=Math.min(1.5,14.5/count)*(1+r*0.04);
       for(var c=0;c<count&&idx<CHARS.length;c++,idx++){
         var m2=opModel(idx);
         var x2=(c-(count-1)/2)*step;
@@ -8611,6 +8615,7 @@ $("menuHead").insertBefore(pvBtn,$("howBtn"));
     else if(id==="homura"){for(var q=0;q<10;q++)(function(q){later(f,0.05+q*0.11,function(){var x=tx+(q?Math.cos(q*2.4)*(1.5+q*0.35):0),z=tz+(q?Math.sin(q*2.4)*(1.5+q*0.35):0);
         firework(f,x,ty+1.4+(q%3)*0.6,z,3.3,(q===9?13:7)*p,q===9?10:5);});})(q);}
   };
+  window.V6={around:around,shot:shot,pillar:pillar,firework:firework,later:later,cast:cast,boomerang:boomerang,v3:v3};
 })();
 /*V6_roster2_END*/
 /*V6_story_BEGIN*/
@@ -9082,7 +9087,8 @@ function pvpJoin(word,cb){
   n.list=function(){return Object.keys(n.peers).map(function(k){return n.peers[k];});};
   n.isHost=function(){return n.rank!==null&&n.list().every(function(p){return p.rank>n.rank;});};
   n.host=function(){var h=null;n.list().forEach(function(p){if(!h||p.rank<h.rank)h=p;});return h&&h.rank<n.rank?h:null;};
-  var direct=function(p){return p.dc&&p.dc.readyState==="open";};
+  /* 開いたままでも届かなくなることがあるので、相手が「届いていない」と知らせてきた間は中継を使う */
+  var direct=function(p){return p.dc&&p.dc.readyState==="open"&&!(performance.now()<p.relayUntil);};
   n.route=function(){var l=n.list();return l.length&&l.every(direct)?"p2p":"relay";};
   function publishAll(o){o.f=n.id;var s=JSON.stringify(o);n.conns.forEach(function(c){c.publish(s);});}
   /* P2P がある相手には直接、残りは中継へ1回だけ（相手がつながっているブローカーを選ぶ） */
@@ -9146,6 +9152,7 @@ function pvpJoin(word,cb){
     var p=n.peers[m.f],fresh=!p;
     if(fresh)p=n.peers[m.f]={id:m.f,pc:null,dc:null,iceWait:[],seen:new Set(),via:{},lastState:0};
     p.rank=m.r;p.last=now();if(via>=0)p.via[via]=now();
+    if(Array.isArray(m.h)&&m.h.indexOf(n.id)>=0)p.relayUntil=now()+15000;
     if(n.rank<p.rank&&Array.isArray(m.k)&&m.k.indexOf(n.id)>=0)startRtc(p,true);
     cb.beacon(p,m,fresh);
     if(fresh)n.beacon();
@@ -9297,12 +9304,12 @@ var pvpCast0=castSpecial;
 castSpecial=function(f,dir,st){
   var s=pvpMine(f)?pvpState(f):null,ok;
   pvpDepth++;try{ok=pvpCast0.apply(this,arguments);}finally{pvpDepth--;}
-  if(s&&ok!==false)pvpSend({t:"sp",s:s,d:dir||null});
+  if(s&&ok!==false)pvpSend({t:"sp",s:s,d:dir||null,c:rd(chargeOn(f))});
   return ok;
 };
 var pvpFireUlt0=fireUlt;
 fireUlt=function(f){
-  if(pvpMine(f))pvpSend({t:"ult",s:pvpState(f)});
+  if(pvpMine(f))pvpSend({t:"ult",s:pvpState(f),c:rd(chargeOn(f))});
   pvpDepth++;try{return pvpFireUlt0.apply(this,arguments);}finally{pvpDepth--;}
 };
 var pvpCheckKO0=checkKO;
@@ -9337,6 +9344,7 @@ function pvpEvent(from,m){
   var f=pvpFighter(from.id),me=game.player,word=function(v){return typeof v==="string"&&/^[a-z]{1,8}$/.test(v)?v:null;};
   if(!f||f===me)return;
   if(m.t==="s"){
+    from.heard=performance.now();
     pvpApplyState(f,m.s,false);
     if(m.s&&P.net.host()===from){game.time=num(m.s.tm,0,3600);game.elapsed=num(m.s.el,0,36000);}
     return;
@@ -9368,8 +9376,8 @@ function pvpEvent(from,m){
   try{
     if(m.t==="grab"){if(v&&!v.dead)pvpTryGrab0(f,v,{kind:"grab",t:0});}
     else if(m.t==="atk"&&word(m.k)){f.hitstun=0;f.rolling=0;f.chargeT=-1;pvpStartAttack0(f,m.k,num(m.c,0,1),word(m.d));}
-    else if(m.t==="sp"){f.hitstun=0;f.rolling=0;f.chargeT=-1;f.specialCd=0;f.attack=null;pvpCast0(f,word(m.d)||"n",game.stage);}
-    else if(m.t==="ult"){f.hitstun=0;f.ultGauge=100;pvpFireUlt0(f);}
+    else if(m.t==="sp"){f.hitstun=0;f.rolling=0;f.chargeT=-1;f.specialCd=0;f.attack=null;chargeSet(f,num(m.c,0,1),2.2);pvpCast0(f,word(m.d)||"n",game.stage);}
+    else if(m.t==="ult"){f.hitstun=0;f.ultGauge=100;chargeSet(f,num(m.c,0,1),6);pvpFireUlt0(f);}
   }finally{pvpDepth--;}
 }
 
@@ -9432,7 +9440,22 @@ function pvpFollow(g){
 function pvpInfo(){
   var P=game.pvp,o={c:P.myChar,rd:P.readyFor};
   if(P.net&&P.net.isHost()&&P.round)o.g={rn:P.round,st:P.stage,sk:P.stocks,tl:P.limit,ro:P.roster,ov:P.over,late:P.late,tm:rd(game.time),el:rd(game.elapsed)};
+  /* 保険: 自分の％・ストックと、位置が届いていない相手の一覧も毎秒の知らせに載せる */
+  if(P.live&&pvpActive()){
+    var f=game.player,t=performance.now();
+    o.s={rn:P.round,pc:rd(f.percent),st:f.stocks,ak:P.got};
+    o.h=P.net.list().filter(function(p){return pvpFighter(p.id)&&t-Math.max(p.heard||0,P.began)>4000;}).map(function(p){return p.id;});
+  }
   return o;
+}
+/* 位置の知らせより新しい在室の知らせなら、％とストックを合わせる */
+function pvpBackup(p,m){
+  var P=game.pvp,s=m.s;if(!s||!pvpActive()||s.rn!==P.round||m.q<p.lastState)return;
+  var f=pvpFighter(p.id);if(!f||f===game.player||f.dead)return;
+  if(((s.ak&&s.ak[P.net.id])|0)<f.sentHit&&performance.now()-f.sentAt<1200)return;
+  var pc=num(s.pc,0,999),st=clamp(s.st|0,0,9);if(pc===f.percent&&st===f.stocks)return;
+  f.percent=pc;f.stocks=st;if(st<=0){f.dead=true;f.model.group.visible=false;}
+  updatePlates();if(st<=0)pvpCheckLast();
 }
 /* 部屋主の仕事: 開始・途中参加・退出・再戦 */
 function pvpHostStep(){
@@ -9466,7 +9489,7 @@ function pvpNewRound(){
 }
 function pvpBegin(stage,stocks,limit,late){
   var P=game.pvp;
-  P.live=true;P.stage=stage;P.stocks=stocks;P.limit=limit;P.late=[];P.readyFor=0;P.readyAt=0;P.got={};P.sentState=0;P.key="";
+  P.live=true;P.stage=stage;P.stocks=stocks;P.limit=limit;P.late=[];P.readyFor=0;P.readyAt=0;P.got={};P.sentState=0;P.key="";P.began=performance.now();
   game.selStage=stage;game.selChar=P.myChar;game.stocks=stocks;game.timeLimit=limit;game.matchMode="brawl";game.itemsOn=false;
   $("pvpBox").classList.remove("open");$("howBox").classList.remove("open");
   startBattle();
@@ -9558,6 +9581,7 @@ function pvpStart(word){
       p.c=clamp(m.c|0,0,CHARS.length-1);p.rd=m.rd|0;
       if(fresh){P.joinedAt=performance.now();lobby();}
       if(P.net.host()===p)pvpFollow(m.g);
+      pvpBackup(p,m);
       pvpHostStep();
     },
     left:function(p,why){
@@ -9657,6 +9681,7 @@ function buildTemple(g,st){
   st.sky=0x1b1830;st.fog=[70,190];st.killR=68;st.safeR=34;st.launch=1.25;st.respawnY=14;
   var M={floor:mat(0x8b8272,0.95,0,"stone"),up:mat(0x9a8f7a,0.9,0,"stone"),top:mat(0xa9987a,0.85,0,"stone"),
     wall:mat(0x6d665c,0.95,0,"rock"),trim:mat(0x4a4438,0.9,0,"stone"),gold:mat(0xc9a24a,0.45,0.6,"metal")};
+  [M.floor,M.up,M.top,M.wall,M.trim].forEach(function(m){m.emissive=m.color.clone();m.emissiveIntensity=0.16;});
   function bx(w,h,d,m,x,y,z){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.receiveShadow=true;o.castShadow=true;g.add(o);return o;}
   /* x0..x1, z0..z1 の床。top が上面の高さ */
   function slab(x0,x1,z0,z1,top,m,th){var w=x1-x0,d=z1-z0,x=(x0+x1)/2,z=(z0+z1)/2;th=th||0.5;
@@ -9745,7 +9770,10 @@ function navNext(cpu,st,tx,ty,tz){
     ai.path=path.length?path:null;ai.navB=b;
   }
   if(!ai.path)return null;
-  var k=ai.path.indexOf(a);return ai.path[Math.min(ai.path.length-1,k+2)]||null;
+  var k=ai.path.indexOf(a),n1=ai.path[k+1],n2=ai.path[k+2];
+  if(!n1)return null;
+  /* 2つ先を狙うのは平らな所だけ（飛び降りや階段の角では1つ先） */
+  return n2&&Math.abs(n1.y-a.y)<0.6&&Math.abs(n2.y-n1.y)<0.6&&(n2.x===a.x||n2.z===a.z)?n2:n1;
 }
 /* 階が違う・壁の向こうの相手は、道順に沿って追う */
 function templeSteer(cpu,inp,st){
@@ -9760,6 +9788,735 @@ function templeSteer(cpu,inp,st){
   inp.mx=vx/l;inp.mz=vz/l;inp.jump=false;inp.atkDown=false;inp.special=false;inp.ult=false;inp.guard=false;inp.guardPressed=false;
 }
 /*V6_temple_END*/
+/*V6_roster3_BEGIN*/
+/* ================= 追加キャラ第1弾（12体）: 技は部品の組み合わせで定義する ================= */
+function splitRows(n,per){var r=Math.max(1,Math.ceil(n/per)),out=[],left=n;for(var i=0;i<r;i++){var c=Math.floor(left/(r-i));out.push(c);left-=c;}return out;}
+(function(){
+  var K=window.V6,v3=K.v3;
+  /* 名前, 短い肩書, 役割, [色,差し色,肌,髪], 武器, 体格, [速さ,重さ,威力,跳躍,復帰,大きさ,間合い], 5段階の表示 */
+  function add(id,name,tag,role,col,weapon,build,n,st,desc,o){
+    var ch={id:id,name:name,role:role,color:col[0],accent:col[1],skin:col[2],hair:col[3],weapon:weapon,glb:"pack",glbH:1.8,v6:1,
+      speed:n[0],weight:n[1],power:n[2],jump:n[3],recovery:n[4],scale:n[5],range:n[6],stats:{速さ:st[0],重さ:st[1],攻撃力:st[2],復帰力:st[3]},specialDesc:desc,kit:o};
+    if(build)ch.build=build;CHARS.push(ch);CHAR_TAG[id]=tag;ULT_NAMES[id]=o.ultName;CINE[id]=o.cine;SIDE[id]=o.side;DIR_MOVES[id]=o.dirs;
+    if(o.ranged)RANGED[id]=1;
+    /* 構えと走り: もとの型を写してから、このキャラの姿勢と技の並びで置き換える */
+    var src=PROFILE[o.from],p={},k;for(k in src)p[k]=src[k];
+    p.base={};POSE_KEYS.forEach(function(q){p.base[q]=(o.pose[q]||src.base[q]).slice();});
+    for(k in o.prof)p[k]=o.prof[k];PROFILE[id]=p;
+  }
+  add("gen","ゲン","棒術僧","長い棒を回し、間合いの外から突いて払う行脚の僧。",[0xd8722a,0x8a5a30,0xd9a070,0x6a5a50],"staff",null,[7.2,1.12,1.08,11.4,1.05,1.05,2.75],[3,3,3,3],"必殺：旋風棒（回しながら前進する多段）／空中：棒高跳び",
+    {from:"raiga",pose:{hr:[0,-.5,0],t:[.06,.2,0],h:[0,.3],R:[-.7,0,-.55,-.9,.9],L:[-.9,0,-.15,-1.1,0]},prof:{br:[1.3,.028],weak:["jabL","staffspin","thrust"],tilt:["spinslash","frontkick"],smash:["staffspin","axekick"],air:["airspin","airthrust","axekick"],dash:"lance",cast:"raise"},
+     side:{t:"d",n:"突き抜け棒",m:"lance",v:17,k:.3,dmg:9.4,kb:6.8,rg:2.9},dirs:["backkick","upswing2","lowsweep","staffspin","skyburst","splitlow","backslash"],
+     sp:{t:"rush",move:"staffspin",v:9,sec:.6,dmg:2.8,cd:1.4},air:{up:1.12,side:2.5,kind:"spin"},ult:{t:"quakes",n:4,gap:.22,r:3.4,grow:1.4,dmg:4.2,fin:13,col:0xffc46b},ultName:"百八煩悩撃",
+     cine:[0x3a1c08,0xffc46b,5,"leaf","orbit",0xe8a84a,20,"staffspin",2,"喝！　煩悩ごと払ってくれる。"]});
+  add("vera","ヴェラ","鞭使い","長い鞭で遠くの相手をからめ取り、手元へ引き寄せる。",[0xa81c30,0xffd34d,0xf2cbb0,0x6a0c1c],"whip",null,[8.0,0.9,1.04,11.8,1.08,1.0,3.2],[4,2,3,3],"必殺：茨の鞭（遠くの相手を引き寄せる）／空中：鞭渡り",
+    {from:"nox",pose:{hr:[0,-.3,.08],t:[.0,.1,.06],h:[.05,.2],R:[-.35,0,-.6,-.45,.2],L:[-.15,0,.75,-1.5,0],r:[.2,.1,-.02],l:[-.25,.2,.14]},prof:{br:[1.9,.018],weak:["hback","hslash","rise"],tilt:["sweepkick","hslash"],smash:["lance","spinslash"],air:["airspin","airdown","airup"],dash:"thrust",cast:"toss"},
+     side:{t:"s",n:"しなり打ち",m:"hslash",o:"bolt",v:30,dmg:7.2,kb:5.6,life:.32,r:1.4,cd:1.1},dirs:["backslash","rise","lowsweep","backslash","skyburst","splitlow","backslash"],
+     sp:{t:"pull",move:"thrust",range:10,arc:.55,dmg:7,cd:1.45,col:0xff4a6a},air:{up:1.06,side:8},ult:{t:"nova",r:11,dmg:8,fin:17,col:0xff2a4a},ultName:"紅薔薇の檻",
+     cine:[0x2a0610,0xff4a6a,5,"petal","converge",0xff2a4a,26,"hslash",1,"逃がさないわよ。こっちへおいで。"]});
+  add("rocco","ロッコ","拳闘士","踏み込みの鋭いボクサー。連打で崩し、拳を叩き込む。",[0xc81e28,0xfff3e0,0xb9764c,0x140c08],"fists","bulky",[8.4,1.18,1.14,11.2,0.92,1.07,2.0],[4,3,4,2],"必殺：高速連打（踏み込みながら打ちまくる）／空中：跳び上げ打ち",
+    {from:"rin",pose:{hr:[0,-.45,0],t:[.3,.25,0],h:[-.1,-.2],R:[-1.1,0,-.2,-1.9,0],L:[-1.45,0,.2,-1.7,0],r:[-.35,.45,-.12],l:[.3,.4,.14]},prof:{br:[3.6,.022],weak:["jabL","cross","hook"],tilt:["hook","uppercut"],smash:["cross","uppercut"],air:["airthrust","airup","airdown"],dash:"tackle",cast:"palm"},
+     side:{t:"d",n:"踏み込みストレート",m:"cross",v:23,k:.2,dmg:10,kb:7},dirs:["backkick","uppercut","lowsweep","hook","uppercut","splitlow","backslash"],
+     sp:{t:"rush",move:"cross",v:11,sec:.55,dmg:2.5,cd:1.35},air:{up:1.04,side:2,kind:"spin"},ult:{t:"flurry",n:11,fin:14,reach:1.9,col:0xff5a3a},ultName:"十二回戦の猛攻",
+     cine:[0x3a0808,0xffd34d,1,"spark","burst",0xffd34d,28,"cross",4,"立ってられるか、見せてみな！"]});
+  add("kasumi","カスミ","番傘","番傘でふわりと舞い、開いた傘で飛び道具を打ち返す。",[0x4a2470,0xc22a4a,0xf8dfd0,0x1c1420],"parasol",null,[7.4,0.82,1.0,11.6,1.25,0.97,2.6],[3,1,3,5],"必殺：傘開き（飛び道具を返す）／空中：傘でゆっくり滑空",
+    {from:"hikari",pose:{hr:[0,.2,0],t:[-.02,-.08,0],h:[.12,-.2],R:[-.55,0,-.15,-1.9,0],L:[-.7,0,-.25,-1.6,0],r:[.04,.08,-.02],l:[-.1,.18,.02]},prof:{br:[1.2,.016],weak:["kesa","hback","thrust"],tilt:["spinslash","rise"],smash:["lance","airspin"],air:["airspin","airthrust","airup"],dash:"spinslash",cast:"raise"},
+     side:{t:"s",n:"花吹雪",m:"hslash",o:"star",c:5,sp:.16,v:17,dmg:2.3,kb:2.8,life:.6},dirs:["backslash","raise","lowsweep","backslash","raise","splitlow","backslash"],
+     sp:{t:"reflect",move:"thrust",sec:.75,dmg:7.5,cd:1.1},air:{up:.95,side:3,hover:1.3},ult:{t:"rain",n:14,spread:4.5,dmg:5.2,fin:11,o:"star",col:0xff7ac0},ultName:"千本桜傘時雨",
+     cine:[0x1c0a30,0xffb0d8,0,"petal","fall",0xff9ac8,30,"airspin",3,"雨には、傘を。あなたには、花を。"]});
+  add("hone","ホネ丸","骸骨剣士","百年眠っていた剣士。骨を放り投げ、崩れてはまた立つ。",[0x3a1c4a,0x58ffb0,0xe4dcc4,0xe4dcc4],"saber",null,[7.8,0.84,1.1,12.2,1.1,1.02,2.45],[4,2,3,4],"必殺：骨投げ（山なりに弾ける）／空中：首飛び上がり",
+    {from:"shion",pose:{hr:[.1,.35,.1],t:[.24,-.2,.1],h:[-.15,.2],R:[-.15,0,-.5,-.6,-.3],L:[-.1,0,.6,-.4,0],r:[-.3,.5,-.3],l:[.25,.6,.3]},prof:{br:[.9,.045],weak:["hback","kesa","rise"],tilt:["lazyswing","thrust"],smash:["over2","backslash"],air:["airspin","airdown","bellyflop"],dash:"thrust",cast:"toss"},
+     side:{t:"d",n:"亡者突き",m:"thrust",v:21,k:.26,dmg:9,kb:6.4},dirs:["backslash","rise","lowsweep","lazyswing","skyburst","splitlow","backslash"],
+     sp:{t:"lob",move:"toss",c:3,v:11,vy:6,g:20,dmg:5.4,x:1.8,cd:1.35,col:0xe4dcc4},air:{up:1.16,side:3},ult:{t:"ring",n:12,waves:2,r:3.6,dmg:11,col:0x58ffb0},ultName:"亡者の行軍",
+     cine:[0x061a14,0x58ffb0,5,"shard","rise",0xe4dcc4,24,"cleave",1,"カタカタ……まだ眠らせてくれぬのか。"]});
+  add("puru","プル","スライム","ぷるぷるの体で跳ね回り、上からのしかかる。軽くはない。",[0x39d6a0,0xfff2a8,0x39d6a0,0x1f9e86],"orbfist","bulky",[6.6,1.38,1.06,13.2,1.15,1.0,1.9],[2,4,3,4],"必殺：のしかかり（跳んで着地の衝撃）／空中：ぷるん跳び（3段ジャンプ）",
+    {from:"gaia",pose:{hr:[0,0,0],t:[.02,0,0],h:[.08,0],R:[-.2,0,-.8,-.3,0],L:[-.2,0,.8,-.3,0],r:[0,.6,-.3],l:[0,.6,.3]},prof:{br:[2.8,.07],weak:["jabL","hook","stomp"],tilt:["tackle","bellyflop"],smash:["slam","flop"],air:["bellyflop","airspin","airup"],dash:"bellyflop",cast:"palm"},
+     side:{t:"s",n:"ぷるぷる弾",m:"palm",o:"ice",v:15,dmg:7.6,kb:5.4,life:1.2,g:12,vy:3,cd:1.1,r:1.1},dirs:["backkick","uppercut","stomp","bellyflop","skyburst","bellyflop","backkick"],
+     sp:{t:"leap",up:13,v:8,r:4,dmg:11,cd:1.5,col:0x39d6a0},air:{up:1.0,side:4},ult:{t:"dive",n:3,r:5.2,dmg:8,fin:13,col:0x7affd0},ultName:"超巨大ぷるぷる落とし",
+     cine:[0x063a30,0x7affd0,0,"orb","rise",0x39d6a0,26,"bellyflop",4,"ぷるっ！　ぷるるるるーっ！"]});
+  CHARS[CHARS.length-1].maxJumps=3;
+  add("gabu","ガブ","鮫の海人","錨を振り回す鮫の海人。投げた錨は戻ってくる。",[0x1c2c4a,0xd86a1c,0x4a7aa0,0x4a7aa0],"anchor","bulky",[5.9,1.62,1.34,10.2,0.9,1.2,2.6],[2,5,5,2],"必殺：錨投げ（行きと帰りで当たる）／空中：潮噴き上がり",
+    {from:"volt",pose:{hr:[0,0,0],t:[.34,0,0],h:[-.3,0],R:[.15,0,-.55,-.5,0],L:[-.8,0,.5,-1.0,0],r:[.05,.7,-.35],l:[-.3,.6,.35]},prof:{br:[1.1,.042],weak:["hback","cleave","over2"],tilt:["upswing2","tackle"],smash:["over2","spinslash"],air:["airdown","airspin","bellyflop"],dash:"tackle",cast:"toss"},
+     side:{t:"d",n:"噛みつき突進",m:"tackle",v:15,k:.4,dmg:11.8,kb:7.6,cd:1.5,rg:2.3},dirs:["backkick","upswing2","stomp","backslash","upswing2","slam","backkick"],
+     sp:{t:"boomerang",move:"toss",v:16,dmg:8.6,cd:1.5,col:0x8a93a6},air:{up:1.08,side:2.5,burst:1},ult:{t:"walls",n:3,v:13,dmg:8,fin:14,col:0x40a0ff},ultName:"大海嘯",
+     cine:[0x04203a,0x6ad0ff,2,"shard","stream",0x8ae0ff,30,"cleave",5,"サメの鼻は、獲物を逃がさねえ！"]});
+  add("aiko","アイ","狙撃手","遠くから一発で決める狙撃手。撃つまでの隙が弱点。",[0x5a6a38,0xff7a30,0xeebc94,0x3a3020],"rifle",null,[7.0,0.92,1.12,11.2,1.02,0.99,2.0],[3,2,4,3],"必殺：狙撃（構えてから強い一発）／空中：反動撃ち上がり",
+    {from:"sera",ranged:1,pose:{hr:[0,-.7,0],t:[.1,.15,0],h:[0,.55],R:[-1.0,0,-.1,-1.35,0],L:[-1.5,0,-.35,-.35,0],r:[-.3,.5,-.1],l:[.35,.45,.1]},prof:{br:[1.0,.01],weak:["thrust","hback","frontkick"],tilt:["sweepkick","thrust"],smash:["bowshot","backslash"],air:["airthrust","airspin","airdown"],dash:"frontkick",cast:"bowshot"},
+     side:{t:"s",n:"二点射",m:"bowshot",o:"bolt",c:2,sp:.07,v:32,dmg:4.4,kb:3.8,life:.8,back:6},dirs:["backkick","airup","sweepkick","backkick","skyburst","splitlow","backslash"],
+     sp:{t:"snipe",move:"bowshot",wind:.38,v:52,dmg:14,kb:8.6,cd:1.7,col:0x80e0ff},air:{up:1.02,side:-5,shots:2},ult:{t:"beams",n:3,gap:.34,dmg:10,fin:16,v:48,r:1.5,col:0x80e0ff},ultName:"終幕の一射",
+     cine:[0x0a1408,0xff7a30,1,"spark","stream",0xffb060,14,"bowshot",0,"風よし。距離よし。……さよなら。"]});
+  add("doc","ドクター柊","医者","巨大な注射器で突き、当てた分だけ自分を治す。",[0x2a8a8a,0x58ff9a,0xf1c9a8,0xa8a8b0],"syringe",null,[6.9,1.0,1.02,11.0,1.08,1.02,2.7],[3,3,3,3],"必殺：採血突き（当てると自分の%回復）／空中：注射ロケット",
+    {from:"shion",pose:{hr:[0,.1,0],t:[.14,-.06,0],h:[.1,-.1],R:[-.25,0,-.2,-1.4,.3],L:[.25,0,.25,-1.7,0],r:[.05,.12,-.04],l:[-.08,.14,.04]},prof:{br:[1.5,.012],weak:["thrust","rise","hback"],tilt:["lance","frontkick"],smash:["lance","vslash"],air:["airthrust","airup","airdown"],dash:"lance",cast:"thrust"},
+     side:{t:"s",n:"投げ注射",m:"toss",o:"ice",c:3,sp:.12,v:27,dmg:3.4,kb:3,life:.7},dirs:["backslash","rise","lowsweep","backslash","airup","splitlow","backslash"],
+     sp:{t:"drain",move:"lance",v:18,sec:.24,dmg:9.5,heal:7,cd:1.6,col:0x58ff9a},air:{up:1.14,side:2},ult:{t:"rain",n:12,spread:3.2,dmg:5.6,fin:9,heal:25,o:"ice",col:0x58ff9a},ultName:"緊急大手術",
+     cine:[0x06302a,0x9affd0,3,"card","orbit",0xe8fff4,18,"thrust",3,"じっとしていてください。すぐ済みます。"]});
+  add("riff","リフ","ギタリスト","音の衝撃波で周りを吹き飛ばすロック少女。",[0x22c8d8,0xe83a8a,0xe9b489,0x201018],"guitar",null,[8.3,0.93,1.07,12.0,1.05,0.98,2.4],[4,2,3,3],"必殺：爆音コード（三連の音波）／空中：アンプジャンプ",
+    {from:"kai",pose:{hr:[.05,-.25,-.05],t:[-.08,.1,-.06],h:[.1,.15],R:[-.45,0,-.1,-1.1,-.6],L:[-.85,0,-.1,-1.25,0],r:[.1,.2,-.2],l:[-.2,.15,.25]},prof:{br:[4.2,.03],weak:["hback","upswing2","hslash"],tilt:["sweepkick","cleave"],smash:["over2","upswing2"],air:["airspin","airdown","flipkick"],dash:"cleave",cast:"raise"},
+     side:{t:"s",n:"音符弾",m:"hslash",o:"star",c:3,sp:.26,v:18,dmg:3.6,kb:3.6,life:.8},dirs:["backkick","upswing2","lowsweep","backslash","flipkick","slam","backkick"],
+     sp:{t:"pulse",move:"hslash",n:3,gap:.14,r:3.2,dmg:4.2,cd:1.4,col:0xff5ab0},air:{up:1.1,side:3.5,burst:1},ult:{t:"quakes",n:6,gap:.16,r:2.8,grow:1.2,dmg:3,fin:14,col:0xff5ab0},ultName:"アンコール爆音",
+     cine:[0x2a0428,0x40f0ff,3,"orb","burst",0xff5ab0,28,"cleave",4,"鼓膜の準備はいい？　いくよ！"]});
+  add("cosmo","コスモ","飛行士","重力砲を持つ宇宙飛行士。ふわりと長く跳ぶ。",[0xeef0f4,0xf27a1c,0xc3ccd8,0x6a7488],"raygun","bulky",[6.3,1.3,1.12,14.0,1.2,1.1,2.1],[2,4,3,4],"必殺：重力球（ゆっくり進む大きな球）／空中：噴射浮遊",
+    {from:"neon",ranged:1,pose:{hr:[0,-.2,0],t:[-.05,.05,0],h:[-.05,.1],R:[-.6,0,-.45,-1.0,0],L:[-.35,0,.7,-.6,0],r:[.15,.25,-.18],l:[-.05,.2,.18]},prof:{br:[.7,.05],weak:["cross","hook","frontkick"],tilt:["palm","stomp"],smash:["recoil","slam"],air:["airspin","airup","airthrust"],dash:"tackle",cast:"palm"},
+     side:{t:"s",n:"光子連射",m:"recoil",o:"bolt",c:3,sp:.05,v:26,dmg:3,kb:2.8,life:.9},dirs:["backslash","raise","stomp","backslash","skyburst","splitlow","backslash"],
+     sp:{t:"orb",move:"palm",v:6.5,size:.72,dmg:12.5,kb:7.4,life:2.2,cd:1.6,col:0x8a6aff},air:{up:.92,side:3,hover:1.6},ult:{t:"rain",n:9,spread:5.5,dmg:8,fin:13,o:"rock",col:0xff8a3a,x:3.4},ultName:"流星群落下",
+     cine:[0x060a24,0xb49aff,2,"rock","fall",0xff8a3a,22,"recoil",5,"こちらコスモ。これより軌道爆撃に入る。"]});
+  add("maska","マスカ","覆面レスラー","跳んで組みつく空中殺法のレスラー。投げが重い。",[0x1a5ac8,0xf0b41c,0xc8865c,0x1a5ac8],"fists","bulky",[7.6,1.42,1.24,12.6,0.95,1.14,2.1],[3,4,4,3],"必殺：飛びつき投げ（ガードできない）／空中：旋回上昇",
+    {from:"gou",pose:{hr:[0,0,0],t:[.26,0,0],h:[-.25,0],R:[-1.2,0,-.75,-.8,0],L:[-1.2,0,.75,-.8,0],r:[-.15,.65,-.3],l:[-.15,.65,.3]},prof:{br:[2.0,.032],weak:["cross","hook","backkick"],tilt:["flykick","tackle"],smash:["slam","axekick"],air:["bellyflop","flykick","flipkick"],dash:"flykick",cast:"raise"},
+     side:{t:"d",n:"ドロップキック",m:"flykick",v:19,k:.32,up:4,dmg:11,kb:7.4,cd:1.3},dirs:["backkick","uppercut","sweepkick","backkick","flipkick","slam","backkick"],
+     sp:{t:"grab",move:"pounce",v:15,sec:.34,dmg:13,kb:8,cd:1.7,col:0xf0b41c},air:{up:1.12,side:4,kind:"spin"},ult:{t:"slams",n:4,dmg:6,fin:16,col:0xf0b41c},ultName:"天空覆面落とし",
+     cine:[0x08143a,0xffd34d,3,"card","burst",0xffd34d,26,"slam",2,"観客のみんな、目ぇ離すなよ！"]});
+
+  /* ---- 第2弾 ---- */
+  add("hagane","ハガネ","鎧武者","大太刀を振り下ろす鎧武者。構えて受けると倍にして返す。",[0x8a1c1c,0xd8b04a,0x3a3440,0x1c1a1e],"odachi","bulky",[5.8,1.66,1.32,10.0,0.86,1.16,2.9],[1,5,5,2],"必殺：受け太刀（構え中に被弾で倍返し）／空中：兜割り上がり",
+    {from:"gou",pose:{hr:[0,-.2,0],t:[.1,.1,0],h:[-.05,.1],R:[-1.6,0,-.1,-1.5,0],L:[-1.6,0,.1,-1.5,0],r:[-.45,.5,-.14],l:[.4,.45,.16]},prof:{br:[1.15,.02],weak:["kesa","hslash","over2"],tilt:["iai","upswing2"],smash:["cleave","over2"],air:["airdown","airthrust","airspin"],dash:"iai",cast:"raise"},
+     side:{t:"d",n:"一文字",m:"iai",v:18,k:.26,dmg:11.6,kb:7.8,cd:1.5,rg:3},dirs:["backslash","upswing2","lowsweep","backslash","skyburst","slam","backslash"],
+     sp:{t:"counter",sec:.85,cd:1.6,col:0xffd34d},air:{up:1.14,side:2},ult:{t:"beams",n:2,gap:.45,dmg:14,fin:20,v:26,r:2.6,col:0xffd34d},ultName:"鬼断ち一閃",
+     cine:[0x1c0404,0xffd34d,1,"petal","fall",0xff4040,22,"cleave",1,"一太刀にて、仕る。"]});
+  add("tori","ハヤテ","鳥人","翼を持つ空の戦士。何度も羽ばたいて空を支配する。",[0x2a7ac8,0xffc21c,0x3a8ad8,0x1c4a8a],"claws",null,[8.6,0.76,0.98,11.2,1.3,0.98,2.1],[4,1,2,5],"必殺：羽根手裏剣／空中：大羽ばたき（6段ジャンプ）",
+    {from:"celes",ranged:1,pose:{hr:[0,0,0],t:[.2,0,0],h:[-.2,0],R:[.45,0,-1.0,-.35,0],L:[.45,0,1.0,-.35,0],r:[-.25,.35,-.08],l:[.1,.3,.1]},prof:{br:[2.6,.026],weak:["clawrake","roundkick","flipkick"],tilt:["flykick","crossclaw"],smash:["pounce","axekick"],air:["airspin","flykick","airup"],dash:"flykick",cast:"toss"},
+     side:{t:"d",n:"急降下蹴り",m:"flykick",v:22,k:.26,up:5,dmg:8.6,kb:6},dirs:["backkick","flipkick","sweepkick","backkick","flipkick","splitlow","backkick"],
+     sp:{t:"lob",move:"toss",c:5,v:19,vy:1,g:5,dmg:2.6,x:0,cd:1.15,col:0x6ad0ff},air:{up:1.05,side:5},ult:{t:"blinks",n:7,gap:.12,dmg:3.2,fin:13,col:0x6ad0ff},ultName:"神風乱舞",
+     cine:[0x08305c,0xffffff,2,"leaf","stream",0xbfe6ff,30,"airspin",5,"空で俺に勝てると思うなよ！"]});
+  CHARS[CHARS.length-1].maxJumps=6;
+  add("kaeru","ガマ吉","蛙忍者","長い舌で引き寄せ、高く跳ねる蛙の忍び。",[0x3a8a3a,0xd82a2a,0x6ab84a,0x2a6a2a],"kunai",null,[8.8,0.88,0.96,15.0,1.18,0.92,2.0],[5,2,2,5],"必殺：舌伸ばし（相手を引き寄せる）／空中：大跳躍",
+    {from:"kage",pose:{hr:[.1,0,0],t:[.55,0,0],h:[-.6,0],R:[-.9,0,-.5,-.8,0],L:[-.9,0,.5,-.8,0],r:[-1.0,1.7,-.45],l:[-1.0,1.7,.45]},prof:{br:[2.2,.05],weak:["jabL","clawrake","frontkick"],tilt:["sweepkick","flipkick"],smash:["pounce","flipkick"],air:["airspin","flipkick","bellyflop"],dash:"pounce",cast:"toss"},
+     side:{t:"s",n:"水遁玉",m:"palm",o:"ice",v:21,dmg:7,kb:5.4,life:.9,r:1.2,cd:1.1},dirs:["backkick","flipkick","sweepkick","backkick","flipkick","splitlow","backslash"],
+     sp:{t:"pull",move:"palm",range:12,arc:.3,dmg:5.5,cd:1.25,col:0xff6a8a},air:{up:1.25,side:4},ult:{t:"slams",n:5,dmg:4.6,fin:14,col:0x6ab84a},ultName:"大蝦蟇踏み",
+     cine:[0x0a2a0a,0xd8ff6a,4,"leaf","rise",0x6ab84a,26,"airspin",2,"ゲロッ、拙者の舌からは逃げられぬ。"]});
+  add("pumpkin","パンプ","南瓜農夫","鋤を担いだ南瓜頭の農夫。種を植えて足元を爆ぜさせる。",[0xf27a1c,0x3a6a2a,0xf27a1c,0x3a6a2a],"pitchfork",null,[7.0,1.08,1.1,11.4,1.04,1.04,2.7],[3,3,4,3],"必殺：爆裂かぼちゃ設置（踏むと爆発）／空中：南瓜ロケット",
+    {from:"gil",pose:{hr:[0,-.4,0],t:[.16,.18,0],h:[0,.25],R:[-.5,0,-.65,-.7,1.1],L:[-1.0,0,-.3,-.9,0],r:[.1,.4,-.22],l:[-.2,.35,.24]},prof:{br:[1.7,.038],weak:["thrust","hback","lazyswing"],tilt:["lance","cleave"],smash:["upswing2","lance"],air:["airthrust","airdown","bellyflop"],dash:"lance",cast:"plant"},
+     side:{t:"d",n:"鋤突撃",m:"lance",v:16,k:.34,dmg:10,kb:7,rg:2.8},dirs:["backslash","upswing2","lowsweep","lazyswing","upswing2","stomp","backslash"],
+     sp:{t:"trap",cd:1.3},air:{up:1.12,side:2,burst:1},ult:{t:"ring",n:9,waves:3,r:2.8,dmg:8,col:0xff8a1a},ultName:"大収穫祭",
+     cine:[0x1a0a2a,0xff8a1a,5,"orb","burst",0xff8a1a,24,"cleave",1,"ヒヒッ、今年は豊作だぁ！"]});
+  add("mummy","ミイラ","包帯王","古い王の亡骸。伸びる包帯で絡め取り、呪いで生気を吸う。",[0xd8cca8,0x40e0c0,0xd8cca8,0xc8b890],"ankh",null,[5.9,1.36,1.16,10.8,1.06,1.06,3.0],[1,4,4,3],"必殺：呪いの手（当てると自分の%回復）／空中：砂嵐上がり",
+    {from:"neru",pose:{hr:[0,0,.05],t:[.12,0,.04],h:[.25,.15],R:[-1.55,0,-.12,-.15,0],L:[-1.45,0,.12,-.2,0],r:[.05,.05,-.02],l:[-.05,.08,.02]},prof:{br:[.6,.035],weak:["hback","jabL","lazyswing"],tilt:["tackle","lazyswing"],smash:["slam","cleave"],air:["airthrust","bellyflop","airdown"],dash:"tackle",cast:"thrust"},
+     side:{t:"s",n:"包帯縛り",m:"palm",o:"rock",v:18,dmg:8,kb:2.6,life:.7,r:1.2,cd:1.3},dirs:["backslash","raise","sweepkick","lazyswing","skyburst","slam","backslash"],
+     sp:{t:"drain",move:"thrust",v:11,sec:.4,dmg:8.5,heal:9,cd:1.6,col:0x40e0c0},air:{up:1.05,side:3,kind:"spin"},ult:{t:"nova",r:13,dmg:10,fin:16,col:0x40e0c0},ultName:"王墓の呪縛",
+     cine:[0x14100a,0x40e0c0,5,"spark","converge",0x40e0c0,30,"raise",3,"眠りを妨げた者よ……。"]});
+  add("karakuri","ゼンマイ","機巧人形","歯車で動く踊り人形。巻き上げると一気に速く強くなる。",[0xb8862a,0xd83a5a,0xf4e0c8,0xd8b04a],"gearblade",null,[7.4,1.14,1.02,11.6,1.0,0.96,2.35],[3,3,3,3],"必殺：ゼンマイ巻き（加速し次の一撃が強くなる）／空中：回転翼",
+    {from:"volt",pose:{hr:[0,.6,0],t:[0,-.3,0],h:[0,-.35],R:[0,0,-1.35,-1.55,0],L:[-.6,0,.2,-1.55,0],r:[0,0,-.05],l:[0,0,.05]},prof:{br:[5.0,.01],weak:["hslash","hback","spinslash"],tilt:["spinslash","roundkick"],smash:["spinslash","cleave"],air:["airspin","airdown","airthrust"],dash:"spinslash",cast:"raise"},
+     side:{t:"s",n:"歯車投げ",m:"toss",o:"star",c:2,sp:.12,v:22,dmg:4.6,kb:4,life:1.0},dirs:["backslash","rise","lowsweep","staffspin","skyburst","splitlow","backslash"],
+     sp:{t:"buff",sec:4.5,cd:2.4,col:0xffc21c},air:{up:1.1,side:3,hover:.9,kind:"spin"},ult:{t:"flurry",n:14,fin:12,reach:1.6,col:0xffc21c},ultName:"暴走舞踏",
+     cine:[0x241404,0xffd36a,3,"gear","orbit",0xd8b04a,22,"airspin",4,"キリキリ……オドリマショウ。"]});
+  add("yeti","ドンガ","雪男","氷山のような雪男。地面を叩いて氷柱を走らせる。",[0xe8f2fa,0x5ab0e8,0xe8f2fa,0xc8dcec],"icefists","bulky",[5.4,1.78,1.36,10.6,0.88,1.26,2.3],[1,5,5,2],"必殺：氷河叩き（跳んで着地の衝撃）／空中：雪煙上がり",
+    {from:"gaia",pose:{hr:[0,0,0],t:[.48,0,0],h:[-.45,0],R:[-.55,0,-.35,-.25,0],L:[-.55,0,.35,-.25,0],r:[-.5,1.0,-.38],l:[-.5,1.0,.38]},prof:{br:[1.0,.055],weak:["hook","cross","stomp"],tilt:["upswing2","bellyflop"],smash:["slam","stomp"],air:["bellyflop","airdown","airup"],dash:"bellyflop",cast:"raise"},
+     side:{t:"s",n:"大雪玉",m:"toss",o:"ice",v:12,dmg:11,kb:7.4,life:1.7,r:1.6,g:7,vy:2,cd:1.5},dirs:["backslash","uppercut","stomp","backkick","skyburst","slam","backslash"],
+     sp:{t:"leap",up:9,v:4,r:5,dmg:13,cd:1.7,col:0xbfe6ff},air:{up:1.12,side:2,burst:1},ult:{t:"quakes",n:2,gap:.5,r:5.5,grow:3,dmg:9,fin:18,col:0xbfe6ff},ultName:"大雪崩",
+     cine:[0x0a2a4a,0xffffff,2,"shard","fall",0xffffff,34,"slam",2,"ウゴオオオオッ！！"]});
+  add("oni","ゴンゾ","赤鬼","金棒を振り回す赤鬼。とにかく一撃が重い。",[0xc8342a,0xf0c24a,0xc8342a,0x1c1418],"kanabo","bulky",[6.2,1.56,1.44,10.4,0.84,1.22,2.75],[2,5,5,1],"必殺：鬼の突進（連続で打ち据える）／空中：金棒振り上げ",
+    {from:"tetsu"in PROFILE?"tetsu":"gou",pose:{hr:[0,-.3,0],t:[-.1,.15,0],h:[.05,.2],R:[-2.6,0,-.45,-1.3,0],L:[-.25,0,.65,-.8,0],r:[-.1,.3,-.28],l:[.1,.25,.28]},prof:{br:[1.45,.05],weak:["cleave","hback","hook"],tilt:["upswing2","over2"],smash:["over2","slam"],air:["airdown","airspin","airup"],dash:"cleave",cast:"raise"},
+     side:{t:"d",n:"角突き",m:"tackle",v:17,k:.34,dmg:12,kb:8,cd:1.6,rg:2.3},dirs:["backkick","upswing2","stomp","backslash","upswing2","slam","backslash"],
+     sp:{t:"rush",move:"over2",v:8,sec:.5,dmg:4.4,cd:1.6},air:{up:1.06,side:2.5,burst:1},ult:{t:"dive",n:1,r:7,dmg:20,fin:24,col:0xff5a2a},ultName:"鬼神大金棒",
+     cine:[0x2a0404,0xff8a3a,4,"rock","rise",0x5a2a20,26,"cleave",1,"泣いた子も黙る、鬼の一撃よ！"]});
+  add("ran","ラン","鉄扇の舞姫","二枚の鉄扇で舞う。戻る扇と足運びで翻弄する。",[0x0c6a78,0xffd36a,0xf6d2bc,0x14100e],"fans",null,[9.0,0.8,0.97,12.2,1.16,0.97,2.15],[5,1,2,4],"必殺：舞扇（投げた扇が戻る）／空中：扇の上昇気流",
+    {from:"hikari",pose:{hr:[0,-.55,0],t:[-.06,.25,-.1],h:[.05,.3],R:[-2.3,0,-.5,-.7,0],L:[-.5,0,.9,-1.0,0],r:[.3,.2,-.02],l:[-.35,.55,.1]},prof:{br:[1.8,.014],weak:["hslash","kesa","roundkick"],tilt:["spinslash","frontkick"],smash:["crossclaw","spinslash"],air:["airspin","flipkick","airup"],dash:"roundkick",cast:"toss"},
+     side:{t:"d",n:"胡蝶の舞",m:"spinslash",v:17,k:.34,dmg:8.4,kb:6},dirs:["backslash","airup","lowsweep","backslash","raise","splitlow","backkick"],
+     sp:{t:"boomerang",move:"hslash",v:21,dmg:5.6,cd:1.1,col:0xffd36a},air:{up:1.1,side:3,hover:.7},ult:{t:"fanring",n:12,dmg:5,fin:14,col:0x40e0d0},ultName:"天女の羽扇",
+     cine:[0x04303a,0xffd36a,0,"petal","orbit",0x40e0d0,28,"airspin",3,"舞の終わりが、勝負の終わり。"]});
+  add("shobu","ショウブ","火消し","放水と斧で戦う熱血の火消し。水圧で遠くへ押し出す。",[0x1c2438,0xf0c21c,0xc98e62,0x1a120c],"fireaxe","bulky",[6.7,1.34,1.17,11.0,0.98,1.1,2.55],[2,4,4,3],"必殺：放水（連続で押し出す）／空中：水圧ジャンプ",
+    {from:"kai",pose:{hr:[0,-.25,0],t:[.2,.1,0],h:[-.15,.15],R:[-.7,0,-.35,-1.6,-.3],L:[-1.25,0,-.2,-.7,0],r:[-.2,.45,-.2],l:[.2,.3,.22]},prof:{br:[1.6,.034],weak:["vslash","hback","tackle"],tilt:["cleave","tackle"],smash:["vslash","over2"],air:["airdown","airthrust","airup"],dash:"tackle",cast:"recoil"},
+     side:{t:"d",n:"突入",m:"tackle",v:16,k:.36,dmg:10.6,kb:7.4,cd:1.4},dirs:["backkick","upswing2","lowsweep","backslash","upswing2","splitlow","backkick"],
+     sp:{t:"hose",move:"recoil",n:8,dmg:1.8,cd:1.7,col:0x6ac8ff},air:{up:1.2,side:1,shots:3},ult:{t:"walls",n:5,v:17,dmg:5.5,fin:13,col:0x6ac8ff},ultName:"大放水・纏の陣",
+     cine:[0x2a0a04,0xff8a3a,4,"spark","burst",0xff6a1a,32,"cleave",0,"火事と喧嘩は、俺に任せな！"]});
+  add("tetsuji","テツジ","鍛冶師","大槌を担ぐ小柄な鍛冶師。打てば火花が弾ける。",[0x6a4a2a,0xff7a22,0xd89c72,0x8a3a18],"sledge","bulky",[6.0,1.54,1.28,9.8,0.9,0.9,2.4],[2,4,5,2],"必殺：火花打ち（衝撃波を三連）／空中：槌の反動上がり",
+    {from:"gou",pose:{hr:[0,.3,0],t:[.18,-.15,0],h:[-.1,-.2],R:[-.2,0,-.3,-.25,0],L:[-1.1,0,.2,-1.7,0],r:[0,.35,-.3],l:[0,.35,.3]},prof:{br:[2.4,.036],weak:["hback","upswing2","jabL"],tilt:["stomp","over2"],smash:["over2","upswing2"],air:["airdown","bellyflop","airspin"],dash:"upswing2",cast:"raise"},
+     side:{t:"s",n:"焼けた鉄塊",m:"toss",o:"fire",v:15,dmg:10.4,kb:7,life:1.4,g:15,vy:4,x:2,cd:1.4},dirs:["backslash","upswing2","stomp","backslash","upswing2","slam","backslash"],
+     sp:{t:"pulse",move:"over2",n:3,gap:.24,r:2.4,dmg:5,cd:1.6,col:0xff7a22},air:{up:1.08,side:3,kind:"spin"},ult:{t:"rain",n:8,spread:3,dmg:9,fin:16,o:"fire",col:0xff7a22,x:3},ultName:"千打ち鍛造",
+     cine:[0x1c0a02,0xff9a2a,4,"spark","burst",0xffc21c,36,"slam",2,"鉄は熱いうちに打て、だ！"]});
+  add("saboten","サボ","仙人掌銃士","全身トゲだらけの早撃ち。棘を撒き散らす。",[0x3a9a4a,0xe85a8a,0x4aa85a,0x2a6a3a],"revolver",null,[7.2,1.0,1.04,11.6,1.08,1.0,2.0],[3,3,3,3],"必殺：針千本（扇状に撃つ）／空中：棘まき上がり",
+    {from:"sera",ranged:1,pose:{hr:[0,0,0],t:[-.1,0,0],h:[.2,0],R:[-.05,0,-.42,-.55,0],L:[-.05,0,.42,-.55,0],r:[0,.05,-.3],l:[0,.05,.3]},prof:{br:[.8,.022],weak:["jabL","thrust","frontkick"],tilt:["sweepkick","frontkick"],smash:["recoil","backslash"],air:["airspin","airthrust","airdown"],dash:"frontkick",cast:"recoil"},
+     side:{t:"s",n:"抜き撃ち",m:"recoil",o:"bolt",v:38,dmg:8.4,kb:5.6,life:.6,cd:1.1},dirs:["backkick","airup","sweepkick","backslash","skyburst","splitlow","backkick"],
+     sp:{t:"lob",move:"recoil",c:9,v:17,vy:2,g:12,dmg:1.9,x:0,cd:1.3,col:0x9ae05a},air:{up:1.03,side:3,shots:5},ult:{t:"fanring",n:18,dmg:3.6,fin:12,col:0x9ae05a},ultName:"満開・棘吹雪",
+     cine:[0x3a1c04,0xffb04a,1,"leaf","burst",0x4aa85a,30,"recoil",0,"砂漠じゃ、早い方が生き残る。"]});
+
+  /* ---- 第3弾 ---- */
+  add("rex","レックス","恐竜","小さな暴れ竜。噛みつきと尻尾で暴れ回る。",[0x5a9a2a,0xf0c24a,0x6aaa34,0x3a6a1c],"claws","bulky",[7.7,1.4,1.2,11.8,0.94,1.12,2.2],[3,4,4,2],"必殺：噛みつき連撃（走りながら何度も噛む）／空中：尻尾バネ",
+    {from:"alma",pose:{hr:[0,0,0],t:[.6,0,0],h:[-.55,0],R:[-.7,0,-.2,-1.9,0],L:[-.7,0,.2,-1.9,0],r:[-.6,1.1,-.2],l:[.35,.9,.22]},prof:{br:[2.1,.045],weak:["clawrake","hback","tackle"],tilt:["pounce","sweepkick"],smash:["pounce","spinslash"],air:["airspin","bellyflop","flipkick"],dash:"pounce",cast:"palm"},
+     side:{t:"d",n:"大口突進",m:"pounce",v:18,k:.32,up:2.5,dmg:11,kb:7.4,cd:1.4},dirs:["backkick","uppercut","sweepkick","backkick","skyburst","slam","backkick"],
+     sp:{t:"rush",move:"pounce",v:10,sec:.5,dmg:3.6,cd:1.5},air:{up:1.14,side:3.5,kind:"spin"},ult:{t:"quakes",n:3,gap:.3,r:4,grow:2.2,dmg:6,fin:17,col:0xaaff5a},ultName:"大地轟く咆哮",
+     cine:[0x14260a,0xd8ff6a,4,"rock","rise",0x8a6a48,24,"stomp",1,"ガオオオーーッ！"]});
+  add("yurei","おゆら","幽霊","足音のない亡霊。すっと消えて背後に現れる。",[0xd8e4f4,0x8a6aff,0xc8d4e8,0x101420],"wisp",null,[7.6,0.74,1.06,11.0,1.3,1.0,2.2],[3,1,3,5],"必殺：神隠れ（消えて相手の背後へ）／空中：浮き上がり（長く漂う）",
+    {from:"nox",pose:{hr:[0,0,0],t:[.14,0,0],h:[.3,.1],R:[-1.1,0,-.2,-1.0,0],L:[-1.25,0,.2,-1.0,0],r:[.12,.04,-.01],l:[.18,.06,.01]},prof:{br:[.55,.05],weak:["hslash","jabL","rise"],tilt:["thrust","spinslash"],smash:["crossclaw","slam"],air:["airspin","airthrust","airup"],dash:"thrust",cast:"thrust"},
+     side:{t:"s",n:"人魂飛ばし",m:"palm",o:"fire",v:10,dmg:8.6,kb:5.8,life:2,r:1.2,cd:1.3},dirs:["backslash","raise","lowsweep","backslash","raise","splitlow","backslash"],
+     sp:{t:"blink",cd:1.5},air:{up:.9,side:4,hover:2.2},ult:{t:"nova",r:10,dmg:12,fin:15,col:0x8a6aff},ultName:"百物語・丑三つ時",
+     cine:[0x04040c,0x8a9aff,5,"orb","orbit",0x9ab4ff,22,"raise",3,"うらめしや……。"]});
+  add("pen","ペンまる","ペンギン","氷の上を腹で滑る勇敢なペンギン。",[0x1c2a44,0xffb020,0x1c2a44,0x101828],"flippers","bulky",[7.9,0.96,0.98,11.0,1.12,0.86,1.85],[4,2,2,4],"必殺：腹すべり（長く滑って体当たり）／空中：魚ロケット",
+    {from:"rin",pose:{hr:[0,0,0],t:[-.04,0,0],h:[.05,0],R:[.1,0,-.7,-.1,0],L:[.1,0,.7,-.1,0],r:[0,.05,-.12],l:[0,.05,.12]},prof:{br:[3.0,.02],weak:["jabL","hook","backkick"],tilt:["tackle","sweepkick"],smash:["bellyflop","slam"],air:["bellyflop","airspin","airdown"],dash:"bellyflop",cast:"toss"},
+     side:{t:"s",n:"小魚投げ",m:"toss",o:"ice",c:2,sp:.18,v:19,dmg:4.4,kb:4,life:.9,g:8,vy:3},dirs:["backkick","uppercut","sweepkick","backkick","flipkick","bellyflop","backkick"],
+     sp:{t:"rush",move:"bellyflop",v:17,sec:.6,dmg:3,cd:1.5},air:{up:1.2,side:3,burst:1},ult:{t:"walls",n:4,v:15,dmg:6,fin:13,col:0xbfe6ff},ultName:"皇帝の大行進",
+     cine:[0x0a2a4a,0xffffff,2,"shard","stream",0xdff2ff,32,"bellyflop",4,"ペンッ！"]});
+  add("vamp","ヴラド","吸血鬼","血を吸って生き延びる夜の貴族。",[0x14101c,0xb01030,0xe8dce0,0x0c0a12],"rapier",null,[8.5,0.92,1.05,12.4,1.14,1.05,2.6],[4,2,3,4],"必殺：吸血突き（当てると大きく回復）／空中：蝙蝠翼",
+    {from:"shion",pose:{hr:[0,-.6,0],t:[-.08,.15,0],h:[.06,.45],R:[-1.35,0,-.15,-.25,0],L:[.5,0,.35,-1.9,0],r:[-.25,.3,-.06],l:[.3,.2,.12]},prof:{br:[1.25,.014],weak:["thrust","lance","hback"],tilt:["rise","thrust"],smash:["lance","crossclaw"],air:["airthrust","airspin","airdown"],dash:"lance",cast:"raise"},
+     side:{t:"d",n:"霧の踏み込み",m:"thrust",v:24,k:.2,dmg:8.6,kb:6.2},dirs:["backslash","rise","lowsweep","backslash","airup","splitlow","backkick"],
+     sp:{t:"drain",move:"thrust",v:16,sec:.3,dmg:8,heal:13,cd:1.9,col:0xff2a4a},air:{up:1.1,side:5,hover:.6},ult:{t:"blinks",n:9,gap:.1,dmg:2.4,fin:12,col:0xff2a4a},ultName:"紅月の晩餐",
+     cine:[0x14000a,0xff2a4a,5,"petal","rise",0xb01030,28,"thrust",3,"今宵の血は、格別であろうな。"]});
+  add("trick","ジョーカ","奇術師","カードと消失術で惑わす舞台の奇術師。",[0x4a1a7a,0xffd34d,0xf2c8a8,0x4a2a10],"cards",null,[7.8,0.9,1.02,11.6,1.1,1.0,2.0],[4,2,3,3],"必殺：瞬間移動マジック／空中：鳩の舞い上がり",
+    {from:"mira",ranged:1,pose:{hr:[0,.45,0],t:[-.1,-.2,0],h:[.1,-.3],R:[-.9,0,-.7,-1.3,0],L:[.1,0,.9,-.5,0],r:[.2,.25,-.04],l:[-.2,.1,.2]},prof:{br:[2.0,.02],weak:["hslash","toss","frontkick"],tilt:["hslash","sweepkick"],smash:["crossclaw","raise"],air:["airspin","airup","flipkick"],dash:"spinslash",cast:"toss"},
+     side:{t:"s",n:"カード乱舞",m:"toss",o:"star",c:4,sp:.11,v:27,dmg:2.7,kb:2.8,life:.75},dirs:["backkick","raise","sweepkick","staffspin","flipkick","splitlow","backslash"],
+     sp:{t:"blink",cd:1.35},air:{up:1.08,side:2,shots:4},ult:{t:"fanring",n:15,dmg:4.2,fin:13,col:0xffd34d},ultName:"グランド・イリュージョン",
+     cine:[0x14042a,0xffd34d,3,"card","orbit",0xffffff,34,"toss",4,"種も仕掛けも、ございません。"]});
+  add("diver","モグリ","潜水士","重い潜水服と銛撃ち銃。水圧の泡で押し返す。",[0x8a6a3a,0x40c8d8,0x8a6a3a,0x4a3a20],"harpoon","bulky",[5.5,1.7,1.24,9.8,1.02,1.14,2.4],[1,5,4,3],"必殺：泡の壁（ゆっくり進む大きな泡）／空中：浮上",
+    {from:"volt",ranged:1,pose:{hr:[0,-.35,0],t:[.12,.1,0],h:[0,.25],R:[-1.3,0,-.25,-.5,0],L:[-.9,0,-.15,-1.3,0],r:[-.1,.3,-.28],l:[.2,.3,.28]},prof:{br:[.75,.045],weak:["hback","hook","stomp"],tilt:["thrust","stomp"],smash:["recoil","over2"],air:["airthrust","airdown","bellyflop"],dash:"tackle",cast:"recoil"},
+     side:{t:"s",n:"銛撃ち",m:"recoil",o:"ice",v:34,dmg:10.6,kb:6.6,life:.7,cd:1.45},dirs:["backkick","upswing2","stomp","backslash","upswing2","slam","backslash"],
+     sp:{t:"orb",move:"palm",v:4.5,size:1.0,dmg:10,kb:6.8,life:2.6,cd:1.9,col:0x80e8ff},air:{up:.9,side:2,hover:2},ult:{t:"rain",n:10,spread:4,dmg:6.5,fin:14,o:"bomb",col:0x40c8d8,x:3.2},ultName:"深海爆雷",
+     cine:[0x02182a,0x60e0ff,2,"orb","rise",0x80e8ff,36,"recoil",5,"ゴボゴボ……（逃がさん）"]});
+  add("imp","リリム","小悪魔","三叉槍を持ついたずら小悪魔。爆ぜる火の玉を放る。",[0x6a1a8a,0xff5a8a,0xf0b4a8,0x3a1050],"trident",null,[8.4,0.78,1.08,12.0,1.22,0.9,2.55],[4,1,3,5],"必殺：いたずら爆弾（跳ねて爆ぜる三連）／空中：こうもり羽（4段ジャンプ）",
+    {from:"yuna",pose:{hr:[0,.3,.1],t:[.05,-.1,.08],h:[-.05,-.15],R:[-.6,0,-.8,-.6,.5],L:[.35,0,.45,-1.7,0],r:[-.3,.9,-.02],l:[.15,.1,.15]},prof:{br:[3.4,.028],weak:["thrust","frontkick","rise"],tilt:["lance","flipkick"],smash:["upswing2","thrust"],air:["airthrust","airspin","flipkick"],dash:"lance",cast:"toss"},
+     side:{t:"d",n:"槍の一刺し",m:"lance",v:20,k:.24,dmg:8.8,kb:6.4,rg:2.8},dirs:["backkick","airup","sweepkick","backslash","skyburst","splitlow","backslash"],
+     sp:{t:"lob",move:"toss",c:3,v:9,vy:8,g:24,dmg:6,x:2.2,cd:1.55,col:0xff5a8a},air:{up:1.02,side:4},ult:{t:"dive",n:4,r:3.8,dmg:6,fin:12,col:0xff5a8a},ultName:"地獄の大はしゃぎ",
+     cine:[0x20042a,0xff5a8a,5,"spark","burst",0xff8a3a,30,"airspin",2,"きゃははっ！　燃えちゃえ～！"]});
+  CHARS[CHARS.length-1].maxJumps=4;
+  add("hachi","ハチヒメ","蜂の女王","針を連射し、素早く飛び回る蜂の女王。",[0xf0b41c,0x1c1418,0xf0b41c,0x1c1418],"stinger",null,[9.6,0.72,0.92,11.4,1.24,0.94,2.3],[5,1,2,5],"必殺：毒針連射／空中：羽ばたき（4段ジャンプ）",
+    {from:"garu",ranged:1,pose:{hr:[0,0,0],t:[.3,0,0],h:[-.35,0],R:[-.3,0,-.5,-1.2,0],L:[-.3,0,.5,-1.2,0],r:[.45,.7,-.06],l:[.3,.85,.06]},prof:{br:[6.0,.016],weak:["thrust","jabL","roundkick"],tilt:["flykick","thrust"],smash:["lance","axekick"],air:["airthrust","flykick","airspin"],dash:"flykick",cast:"thrust"},
+     side:{t:"d",n:"一刺し急襲",m:"lance",v:26,k:.2,dmg:8,kb:5.8},dirs:["backkick","flipkick","sweepkick","backkick","airup","splitlow","backslash"],
+     sp:{t:"hose",move:"thrust",n:6,dmg:2,cd:1.45,col:0xffd23f},air:{up:1.0,side:5},ult:{t:"beams",n:7,gap:.12,dmg:4,fin:11,v:40,r:1.1,col:0xffd23f},ultName:"女王の号令",
+     cine:[0x2a1c02,0xffd23f,1,"leaf","converge",0xffd23f,30,"thrust",0,"わらわの針、たんと味わうがよい。"]});
+  CHARS[CHARS.length-1].maxJumps=4;
+
+  /* CPU同士の対戦(qa15/bal.mjs)で出た偏りの調整: [威力倍率, 重さの加算] */
+  var TUNE={cosmo:[1.22,.08],kasumi:[1.2,.12],hone:[1.2,.12],ran:[1.2,.12],pen:[1.2,.1],vera:[1.14,.1],rocco:[1.14,.06],riff:[1.14,.1],kaeru:[1.16,.1],tetsuji:[1.14,0],saboten:[1.16,.08],trick:[1.16,.1],
+    puru:[1.09,0],aiko:[1.09,.06],doc:[1.09,.06],tori:[1.1,.08],pumpkin:[1.08,0],karakuri:[1.08,0],imp:[1.09,.08],maska:[.92,-.06],hagane:[.92,-.06]};
+  CHARS.forEach(function(c){var t=TUNE[c.id];if(t){c.power=+(c.power*t[0]).toFixed(2);c.weight=+(c.weight+t[1]).toFixed(2);if(c.id==="cosmo"){c.speed=7.3;c.jump=12.4;}}});
+  var TUNE2={kasumi:[1.18,.14],riff:[1.18,.12],saboten:[1.18,.1],pen:[1.18,.14],trick:[1.18,.1],aiko:[1.12,.08],doc:[1.05,.06],ran:[1.12,.1],gen:[1.06,0],hagane:[.9,-.08],tori:[.93,0]};
+  CHARS.forEach(function(c){var t=TUNE2[c.id];if(t){c.power=+(c.power*t[0]).toFixed(2);c.weight=+(c.weight+t[1]).toFixed(2);c.range=+(c.range+(t[0]>1.1?.2:0)).toFixed(2);}});
+
+  /* ---- 必殺技の部品 ---- */
+  function orb(r,c){return orbMesh(r,c,c);}
+  function aim(f){var e=nearestOpponent(f);if(e)f.face=Math.atan2(e.pos.x-f.pos.x,e.pos.z-f.pos.z);return e;}
+  function rush(f,move,v,sec,data){var fx=Math.sin(f.face),fz=Math.cos(f.face);f.dashT=sec;f.dashX=fx*v;f.dashZ=fz*v;
+    data.start=.04;data.active=sec;data.rec=.28;f.attack={kind:"rush",t:0,move:move,hitTimes:{},data:data};SFX.swing();}
+  var SP={
+    blink:function(f,s,p,opp){doTeleport(f,Math.sin(f.face),Math.cos(f.face),opp,false);},
+    counter:function(f,s){f.counterT=s.sec;burst(f.pos.clone().add(v3(0,1.2,0)),s.col,14,3,.4,.34);SFX.guard(0);},
+    trap:function(f){K.cast(f,.4,"plant");plantTrap(f);},
+    buff:function(f,s){K.cast(f,.45,"raise");f.boostT=s.sec;f.speedT=Math.max(f.speedT,s.sec);shockRing(f.pos.clone(),s.col,3);burst(f.pos.clone().add(v3(0,1,0)),s.col,24,4,.5,.4,2);SFX.heal();},
+    hose:function(f,s,p){K.cast(f,.1+s.n*.07,s.move);for(var i=0;i<s.n;i++)(function(i){K.later(f,i*.07,function(){K.shot(f,{a:f.face+Math.sin(i*1.9)*.05,v:21,pitch:f.aimPitch||0,mesh:orb(.3,s.col),color:s.col,life:.5,dmg:s.dmg*p,kb:3.4,key:"sp"+i});noiseHit(.07,.08,1400);});})(i);},
+    rush:function(f,s,p){rush(f,s.move,s.v,s.sec,{dmg:s.dmg*p,kb:3.4,kbs:.05,up:.3,range:2.3,arc:1.5,multi:.12});},
+    drain:function(f,s,p,opp){var st=game.stage,before=game.fighters.map(function(e){return e.percent;});rush(f,s.move,s.v,s.sec,{dmg:s.dmg*p,kb:6,kbs:.09,up:.4,range:2.8,arc:1.2});
+      burst(f.pos.clone().add(v3(0,1,0)),s.col,14,4,.36,.34);
+      K.later(f,s.sec+.08,function(){if(game.stage!==st)return;if(game.fighters.some(function(e,i){return e!==f&&e.percent>before[i];})&&f.percent>0){f.percent=Math.max(0,f.percent-s.heal);SFX.heal();updatePlates();}});},
+    pull:function(f,s,p){K.cast(f,.45,s.move);var fx=Math.sin(f.face),fz=Math.cos(f.face);
+      for(var k=1;k<=7;k++)burst(v3(f.pos.x+fx*k*1.35,f.pos.y+1.2,f.pos.z+fz*k*1.35),s.col,4,1,.25,.22,0);SFX.swing();
+      game.fighters.forEach(function(e){if(e===f||e.dead||e.rolling>0||e.invuln>0)return;
+        var dx=e.pos.x-f.pos.x,dz=e.pos.z-f.pos.z,d=Math.hypot(dx,dz);
+        if(d>s.range||d<.5||Math.abs(e.pos.y-f.pos.y)>3||Math.abs(angDiff(Math.atan2(dx,dz),f.face))>s.arc)return;
+        applyHit(f,e,s.dmg*p,Math.min(12,d*1.6),0,.35,{dir:v3(-dx/d,0,-dz/d),color:s.col,reach:true,moveKey:f.ch.id+":sp"});});},
+    reflect:function(f,s,p){f.reflectT=s.sec;startAttack(f,"tilt");if(f.attack){f.attack.move=s.move;f.attack.data.dmg=s.dmg*p;}SFX.guard(0);},
+    lob:function(f,s,p){K.cast(f,.42,s.move);for(var i=0;i<s.c;i++)K.shot(f,{a:f.face+(i-(s.c-1)/2)*.28,v:s.v+i%2*2,vy:s.vy,grav:s.g,mesh:orb(.24,s.col),color:s.col,life:1.5,dmg:s.dmg*p,kb:5.4,x:s.x,spin:8,key:"sp"+i});SFX.shoot();},
+    leap:function(f,s,p){f.vel.y=s.up;f.grounded=false;f.vel.x=Math.sin(f.face)*s.v;f.vel.z=Math.cos(f.face)*s.v;startAttack(f,"air");if(f.attack){f.attack.move="bellyflop";f.attack.data.dmg=6*p;}
+      var land=function(n){K.later(f,.08,function(){if(!f.grounded&&n<20)return land(n+1);shockRing(f.pos.clone(),s.col,s.r+.6);burst(f.pos.clone(),s.col,26,6,.45,.4,3);shake=Math.max(shake,.35);
+        K.around(f,f.pos.x,f.pos.y,f.pos.z,s.r,1.8,s.dmg*p,6.8,1.1,{big:true,color:s.col});});};K.later(f,.25,function(){land(0);});},
+    boomerang:function(f,s,p){K.cast(f,.4,s.move);K.boomerang(f,f.face,s.v,s.dmg*p,6);SFX.swing();},
+    snipe:function(f,s,p){f.teleT=s.wind+.05;triggerEnemyCue(f);K.cast(f,s.wind+.3,s.move);var a=f.face;
+      K.later(f,s.wind,function(){K.shot(f,{a:f.face,v:s.v,pitch:f.aimPitch||0,mesh:orb(.16,s.col),color:s.col,life:.7,dmg:s.dmg*p,kb:s.kb,kbs:.11,r:.9});burst(f.pos.clone().add(v3(Math.sin(a),1.4,Math.cos(a))),s.col,14,5,.3,.3,0);SFX.shoot();});},
+    pulse:function(f,s,p){K.cast(f,.5,s.move);for(var i=0;i<s.n;i++)(function(i){K.later(f,.05+i*s.gap,function(){var R=s.r+i*1.1;shockRing(f.pos.clone(),s.col,R+.4);
+      K.around(f,f.pos.x,f.pos.y,f.pos.z,R,2.2,s.dmg*p,i===s.n-1?6.4:2,.5,{color:s.col,key:"sp"+i});noiseHit(.12,.14,500+i*300);});})(i);},
+    orb:function(f,s,p){K.cast(f,.5,s.move);K.shot(f,{a:f.face,v:s.v,pitch:f.aimPitch||0,mesh:orb(s.size,s.col),color:s.col,life:s.life,dmg:s.dmg*p,kb:s.kb,r:s.size*2.1});SFX.shoot();},
+    grab:function(f,s,p){rush(f,s.move,s.v,s.sec,{dmg:0,kb:0,kbs:0,up:0,range:0,arc:0});f.vel.y=4;f.grounded=false;var done=false;
+      for(var i=1;i<=6;i++)K.later(f,i*s.sec/6,function(){if(done)return;var fx=Math.sin(f.face),fz=Math.cos(f.face);
+        if(K.around(f,f.pos.x+fx,f.pos.y,f.pos.z+fz,1.7,2.2,s.dmg*p,s.kb,1.1,{big:true,unblockable:true,color:s.col})){done=true;f.dashT=0;f.vel.x*=.2;f.vel.z*=.2;shockRing(f.pos.clone(),s.col,3);shake=Math.max(shake,.4);}});}
+  };
+  var prevSp=window.v6Special,prevUlt=window.v6Ult;
+  window.v6Special=function(f,opp,p){
+    var kit=f.ch.kit;if(!kit)return prevSp(f,opp,p);
+    if(!f.grounded){
+      if(f.recoveryUsed)return;
+      f.recoveryUsed=true;f.specialCd=.35;if(f.isPlayer)btnState.spBuf=0;
+      var a=kit.air,fx=Math.sin(f.face),fz=Math.cos(f.face),col=f.ch.accent;
+      f.vel.y=12.5*f.ch.recovery*(a.up||1);f.vel.x=fx*(a.side==null?3.6:a.side);f.vel.z=fz*(a.side==null?3.6:a.side);f.wingFlapT=.35;
+      if(a.hover)f.hoverT=a.hover;
+      if(a.shots)for(var i=0;i<a.shots;i++)K.shot(f,{a:f.face+(i-(a.shots-1)/2)*.3,v:26,pitch:-.7,mesh:orb(.15,col),color:col,life:.6,dmg:3.4*p,kb:3,key:"air"+i});
+      startAttack(f,a.kind||"air");if(f.attack)f.attack.data.dmg=(a.kind==="spin"?3.6:8)*p;
+      shockRing(f.pos.clone(),col,2.6);burst(f.pos.clone().add(v3(0,.5,0)),col,16,4,.4,.34,2);
+      if(a.burst)K.around(f,f.pos.x,f.pos.y,f.pos.z,2.6,2,5*p,4.6,.8,{color:col,key:"air"});
+      return;
+    }
+    f.specialCd=kit.sp.cd;SP[kit.sp.t](f,kit.sp,p,opp);
+  };
+  window.v6Ult=function(f,opp,p){
+    var kit=f.ch.kit;if(!kit)return prevUlt(f,opp,p);
+    var u=kit.ult,col=u.col,tx=opp?opp.pos.x:f.pos.x+Math.sin(f.face)*6,ty=opp?opp.pos.y:f.pos.y,tz=opp?opp.pos.z:f.pos.z+Math.cos(f.face)*6,i;
+    K.cast(f,.6,"raise");
+    function hit(x,y,z,r,dmg,kb,o){o=o||{};o.big=true;o.unblockable=true;o.color=o.color||col;return K.around(f,x,y,z,r,4.2,dmg*p,kb,o.up||.62,o);}
+    function here(r,dmg,kb,o){return hit(f.pos.x,f.pos.y,f.pos.z,r,dmg,kb,o);}
+    function ring(r){shockRing(f.pos.clone(),col,r+.5);burst(f.pos.clone().add(v3(0,.6,0)),col,30,8,.55,.45,3);}
+    function each(n,gap,fn){for(var i=0;i<n;i++)(function(i){K.later(f,i*gap,function(){fn(i,i===n-1);});})(i);}
+    if(u.t==="blinks"){f.invuln=Math.max(f.invuln,u.n*u.gap+.5);
+      each(u.n,u.gap,function(k,last){var e=nearestOpponent(f);if(!e)return;var a=k*2.4,x=e.pos.x+Math.cos(a)*1.7,z=e.pos.z+Math.sin(a)*1.7,g=groundHeightAt(game.stage,x,z,e.pos.y+2);
+        burst(f.pos.clone().add(v3(0,1,0)),col,14,5,.35,.34,0);if(g.plat&&Math.hypot(e.pos.x-f.pos.x,e.pos.z-f.pos.z)<14){f.pos.set(x,Math.max(e.pos.y,g.y)+.1,z);f.vel.set(0,2,0);}
+        aim(f);hit(e.pos.x,e.pos.y,e.pos.z,1.6,last?u.fin:u.dmg,last?11:1,{key:"u"+k,up:last?.75:.3,kbs:last?.12:.01});});}
+    else if(u.t==="fanring"){ring(3);each(2,.3,function(w,last){for(var k=0;k<u.n;k++){var a=f.face+(k+w*.5)/u.n*Math.PI*2;K.shot(f,{a:a,v:16+w*3,mesh:sideMesh("star",col,f.ch),color:col,life:.9,dmg:(last?u.fin:u.dmg)*p,kb:last?9.5:3,spin:12,key:"u"+w+"_"+k});}here(3.4,u.dmg,4,{key:"uc"+w});SFX.shoot();});}
+    else if(u.t==="quakes")each(u.n,u.gap,function(k,last){var R=u.r+k*u.grow;ring(R);here(R,last?u.fin:u.dmg,last?11:2,{key:"u"+k,up:last?.7:.85});shake=Math.max(shake,.5);});
+    else if(u.t==="nova"){ring(u.r);here(u.r,u.dmg,8,{pull:true,kbs:0,up:.3,key:"uA"});K.later(f,.5,function(){ring(7);if(here(7,u.fin,11.5,{key:"uB"})&&f.percent>0){f.percent=Math.max(0,f.percent-10);updatePlates();}});}
+    else if(u.t==="flurry"){f.attack={kind:"flurry",t:0,data:{dmg:0,kb:0,kbs:0,up:0,start:.05,active:u.n*.07,rec:.3,range:0,arc:0},hitTimes:{}};
+      each(u.n,.07,function(k,last){aim(f);var x=f.pos.x+Math.sin(f.face)*u.reach,z=f.pos.z+Math.cos(f.face)*u.reach;burst(v3(x,f.pos.y+1.3,z),k%2?col:0xffffff,10,6,.3,.34,0);
+        hit(x,f.pos.y,z,3.4,last?u.fin:2.2,last?11.5:1.2,{key:"u"+k,up:last?.75:.25,kbs:last?.13:.01});});}
+    else if(u.t==="rain")each(u.n,.09,function(k,last){var x=tx+(k?Math.cos(k*2.4)*u.spread*(.3+k/u.n):0),z=tz+(k?Math.sin(k*2.4)*u.spread*(.3+k/u.n):0);
+      spawnProjectile(f,{mesh:sideMesh(u.o,col,f.ch),pos:v3(x,ty+11,z),vel:v3(0,-14,0),grav:16,life:2.2,dmg:(last?u.fin:u.dmg)*p,kb:last?10:6,kbs:.1,color:col,explodeR:u.x||2.8,radius:.9,spin:6,moveKey:f.ch.id+":u"+k});
+      if(last&&u.heal&&f.percent>0){f.percent=Math.max(0,f.percent-u.heal);SFX.heal();updatePlates();}});
+    else if(u.t==="ring"){ring(u.r*2);each(u.waves,.35,function(w,last){var R=u.r+w*3;for(var k=0;k<u.n;k++){var a=k/u.n*Math.PI*2+w*.3;K.pillar(f,f.pos.x+Math.cos(a)*R,f.pos.y,f.pos.z+Math.sin(a)*R,col,0,0);}here(R+1,u.dmg,last?10.5:3,{key:"u"+w});});}
+    else if(u.t==="dive"||u.t==="slams"){f.invuln=Math.max(f.invuln,.5*u.n+.4);
+      each(u.n,.5,function(k,last){var e=aim(f);if(e){var dx=e.pos.x-f.pos.x,dz=e.pos.z-f.pos.z,d=Math.hypot(dx,dz),go=Math.min(7,d);if(floorToward(f,dx/(d||1),dz/(d||1),go,go+.5)){f.vel.x=dx/(d||1)*go*2.2;f.vel.z=dz/(d||1)*go*2.2;}}
+        f.vel.y=u.t==="dive"?13:10;f.grounded=false;
+        K.later(f,.3,function(){f.vel.y=-24;});
+        K.later(f,.44,function(){var R=u.t==="dive"?u.r:3.6;ring(R);shake=Math.max(shake,last?.7:.4);here(R,last?u.fin:u.dmg,last?11:2.4,{key:"u"+k,up:last?.7:.9});});});}
+    else if(u.t==="walls"||u.t==="beams")each(u.n,u.gap||.3,function(k,last){var e=aim(f);var pitch=e?Math.atan2(e.pos.y-f.pos.y-.2,Math.max(1,Math.hypot(e.pos.x-f.pos.x,e.pos.z-f.pos.z))):0;
+      var wide=u.t==="walls",m=new THREE.Mesh(wide?new THREE.BoxGeometry(5.6,2.6,.5):new THREE.CylinderGeometry(.34,.34,4.2,10),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,depthWrite:false}));
+      var w=new THREE.Group();if(!wide)m.rotation.x=Math.PI/2;w.add(m);
+      K.shot(f,{a:f.face,v:u.v,y:1.4,pitch:wide?0:pitch,mesh:w,color:col,life:1.0,dmg:(last?u.fin:u.dmg)*p,kb:last?11:4,r:wide?3:u.r,key:"u"+k});
+      ring(3);here(3.2,3,4,{key:"uc"+k});SFX.shoot();});
+  };
+})();
+/* 全員を一度に見て選ぶ一覧 */
+(function(){
+  var head=$("charGrid").parentNode,btn=document.createElement("button"),box=document.createElement("div");
+  btn.id="allBtn";btn.type="button";btn.textContent="一覧";box.id="allBox";
+  box.innerHTML='<div class="allHead"><b>キャラクター一覧</b><button type="button" id="allClose">閉じる</button></div><div id="allGrid"></div>';
+  document.getElementById("menu").appendChild(btn);document.body.appendChild(box);
+  var st=document.createElement("style");
+  st.textContent="#allBtn{position:absolute;z-index:6;right:12px;top:calc(env(safe-area-inset-top,0px) + 62px);padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(10,12,20,.6);color:#fff;font:700 13px sans-serif}"+
+    "#allBox{position:fixed;inset:0;z-index:60;background:rgba(8,10,18,.96);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px)}#allBox.open{display:flex}"+
+    ".allHead{display:flex;justify-content:space-between;align-items:center;color:#fff;font:14px sans-serif;padding:2px 4px 8px}#allClose{padding:6px 14px;border-radius:999px;border:1px solid #777;background:none;color:#fff}"+
+    "#allGrid{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px;align-content:start}"+
+    "#allGrid button{border:0;border-left:4px solid var(--cc);background:#1b2030;color:#fff;padding:7px 4px;text-align:left;font:700 13px sans-serif;border-radius:4px}#allGrid small{display:block;font:10px sans-serif;color:#9aa4bc}#allGrid button.sel{background:#ffc533;color:#14100a}#allGrid button.sel small{color:#4a3a10}";
+  st.textContent+="@media (orientation:landscape){#allBtn{right:216px}}";
+  document.head.appendChild(st);
+  function open(){
+    var g=$("allGrid"),tiles=$("charGrid").children;g.innerHTML="";
+    CHARS.forEach(function(ch,i){var b=document.createElement("button");b.type="button";b.style.setProperty("--cc",hexCss(ch.color));
+      var tag=tiles[i]&&tiles[i].querySelector(".tag");b.innerHTML=ch.name+"<small>"+(tag?tag.textContent:CHAR_TAG[ch.id])+"</small>";
+      if(i===game.selChar)b.className="sel";
+      b.addEventListener("click",function(){box.classList.remove("open");if(tiles[i])tiles[i].click();});g.appendChild(b);});
+    box.classList.add("open");
+  }
+  btn.addEventListener("click",function(){audio();SFX.select();open();});
+  $("allClose").addEventListener("click",function(){box.classList.remove("open");});
+})();
+(function(){var el=document.getElementById("subCount");if(el)el.textContent=CHARS.length+"人のファイター、"+STAGES.length+"つの舞台";})();
+/*V6_roster3_END*/
+/*V6_charge_BEGIN*/
+/* ================= 長押し溜め・持続ギガレーザー・2つ目の攻撃ボタン ================= */
+/* 必殺と超必殺は押している間は溜め、離すと出る。溜めた分だけ威力・吹っ飛び・弾の大きさが上がる。
+   倍率は「撃った本人の命中」にまとめて掛けるので、全キャラの技に同じように効く。 */
+var CHG_FULL=1.2;
+function chargeLevel(t){return clamp((t-0.22)/(CHG_FULL-0.22),0,1);}
+function chargeSet(f,c,sec){f.chgC=c;f.chgT=c>0?sec:0;}
+function chargeOn(f){return f&&f.chgT>0&&f.chgC>0?f.chgC:0;}
+
+var chgApplyHit0=applyHit;
+applyHit=function(att,def,dmg,kbBase,kbScale,angleUp,opts){
+  var c=att!==def?chargeOn(att):0;
+  if(c){dmg*=1+0.8*c;kbBase*=1+0.3*c;kbScale*=1+0.3*c;}
+  return chgApplyHit0.call(this,att,def,dmg,kbBase,kbScale,angleUp,opts);
+};
+var chgSpawn0=spawnProjectile;
+spawnProjectile=function(owner,opts){
+  var c=chargeOn(owner);
+  chgSpawn0.apply(this,arguments);
+  if(!c)return;
+  var p=projectiles[projectiles.length-1];
+  p.radius*=1+0.5*c;p.mesh.scale.multiplyScalar(1+0.7*c);
+};
+
+/* --- 溜めの開始と解放 --- */
+function chargeFree(f){
+  return !f.dead&&f.hitstun<=0&&f.guardBroken<=0&&f.landLag<=0&&f.guardStun<=0&&f.counterT<=0&&f.rolling<=0;
+}
+/* 本体の必殺の出し分けと同じ判定。上昇技（復帰）と掴みは溜めない */
+function chargeSpecialDir(f,inp,st){
+  if(inp.spDir)return inp.spDir;
+  var l=Math.hypot(inp.mx,inp.mz);
+  if(f.grounded)return inp.guard?"g":(l>0.6?"s":"n");
+  var over=groundHeightAt(st,f.pos.x,f.pos.z,f.pos.y+0.4).plat;
+  return (over&&l>0.6&&!f.sideUsed&&f.jumpAge>0.12)?"s":"u";
+}
+function chargeAim(f,reach){
+  if(f.isPlayer&&game.viewMode==="fps")return;
+  var o=nearestOpponent(f);
+  if(o&&Math.hypot(o.pos.x-f.pos.x,o.pos.z-f.pos.z)<reach&&
+     Math.abs(angDiff(Math.atan2(o.pos.x-f.pos.x,o.pos.z-f.pos.z),f.face))<1.3)aimFace(f,o);
+}
+function chargeSparks(f,c,col){
+  if(Math.random()<0.25+c*0.6)burst(new THREE.Vector3(f.pos.x+Math.sin(f.face)*0.8+rand(-0.4,0.4),f.pos.y+1.3+rand(-0.4,0.5),f.pos.z+Math.cos(f.face)*0.8+rand(-0.4,0.4)),
+    c>=1?0xffffff:col,1,0.8+c,0.25,0.22+c*0.2,0.4);
+  if(c>=1&&!f.chgFull){f.chgFull=true;shockRing(f.pos.clone(),col,3);if(f.isPlayer)tone(700,1400,0.14,"triangle",0.08);}
+}
+function chargeStep(f,inp,dt,st){
+  var q=f.spCharge||f.ultCharge,ult=q===f.ultCharge;
+  q.t+=dt;
+  /* 被弾・回避・ジャンプ・ガードで中断。超必殺のゲージは撃つまで減らない */
+  if(!chargeFree(f)||f.attack||inp.jump||inp.guardPressed){f.spCharge=f.ultCharge=null;return;}
+  inp.atkDown=false;inp.special=false;inp.ult=false;
+  inp.mx*=0.3;inp.mz*=0.3;
+  var c=chargeLevel(q.t);chargeSparks(f,c,f.ch.accent||0xffd34d);
+  if(ult?inp.ultHeld&&q.t<6:inp.spHeld&&q.t<6)return;
+  f.spCharge=f.ultCharge=null;
+  chargeAim(f,ult?24:14);
+  if(ult){chargeSet(f,c,6);doUltSpecial(f);}
+  else{
+    chargeSet(f,c,2.2);
+    if(!castSpecial(f,q.dir,st))chargeSet(f,0,0);
+  }
+}
+var chgUpdate0=updateFighter;
+updateFighter=function(f,inp,dt,st){
+  if(f.dead){f.spCharge=f.ultCharge=null;gigaStop(f);return chgUpdate0.apply(this,arguments);}
+  if(f.chgT>0)f.chgT-=dt;
+  if(f.giga)gigaStep(f,inp,dt);
+  else if(f.spCharge||f.ultCharge)chargeStep(f,inp,dt,st);
+  else if(f.isPlayer&&chargeFree(f)&&!f.attack&&f.chargeT<0){
+    if(inp.ult&&inp.ultHeld&&f.ultGauge>=100&&!(f.ultLockT>0)){
+      f.ultCharge={t:0};f.chgFull=false;btnState.ultBuf=0;inputBuf.ult=0;inp.ult=false;inp.special=false;
+    }else if(inp.special&&inp.spHeld&&f.specialCd<=0&&!(f.spWindT>0)){
+      var d=chargeSpecialDir(f,inp,st);
+      if(d!=="g"&&d!=="u"){
+        var l=Math.hypot(inp.mx,inp.mz);
+        if(d==="s"&&l>0.3&&!(game.viewMode==="fps"))f.face=Math.atan2(inp.mx,inp.mz);
+        f.spCharge={t:0,dir:d};f.chgFull=false;btnState.spBuf=0;inputBuf.sp=0;inp.special=false;
+      }else chargeSet(f,0,0);
+    }else if(inp.special||inp.atkDown)chargeSet(f,0,0);
+  }
+  var r=chgUpdate0.call(this,f,inp,dt,st);
+  if(f.isPlayer)chargeHud(f);
+  return r;
+};
+
+/* --- 画面の溜め表示（照準の下の細い帯と、押しているボタンの輪） --- */
+var chgBar=null,chgShown="";
+function chargeHud(f){
+  if(!chgBar){chgBar=document.createElement("div");chgBar.id="chgBar";chgBar.innerHTML="<i></i>";($("hud")||document.body).appendChild(chgBar);}
+  var c=-1,btn="";
+  if(f.ultCharge){c=chargeLevel(f.ultCharge.t);btn="btnUlt";}
+  else if(f.spCharge){c=chargeLevel(f.spCharge.t);btn="btnSp";}
+  else if(f.chargeT>0.3){c=clamp((f.chargeT-0.3)/0.6,0,1);btn=btnState.alt?"btnAtkL":"btnAtk";}
+  var key=c<0?"":btn+Math.round(c*40);
+  if(key===chgShown)return;
+  chgShown=key;
+  chgBar.classList.toggle("on",c>=0);chgBar.classList.toggle("full",c>=1);
+  if(c>=0)chgBar.firstChild.style.width=Math.round(c*100)+"%";
+  ["btnUlt","btnSp","btnAtk","btnAtkL"].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.classList.toggle("charging",c>=0&&id===btn);
+    if(c>=0&&id===btn)el.style.setProperty("--chg",c.toFixed(3));
+  });
+}
+
+/* --- ギガレーザー: 出し続ける光線。細かく何度も当たり、最後に吹き飛ばす --- */
+var gigaList=[];
+function gigaStop(f){
+  var g=f.giga;if(!g)return;
+  f.giga=null;scene.remove(g.mesh);
+  g.mesh.children.forEach(function(m){m.geometry.dispose();m.material.dispose();});
+  var i=gigaList.indexOf(f);if(i>=0)gigaList.splice(i,1);
+}
+function gigaClear(){gigaList.slice().forEach(gigaStop);}
+function gigaStart(f){
+  gigaStop(f);
+  var c=chargeOn(f),dur=1.5+1.1*c,mesh=new THREE.Group();
+  [[0.62,0xff9a1f,0.45],[0.38,0xffd34d,0.8],[0.17,0xffffff,1]].forEach(function(q){
+    var m=new THREE.Mesh(new THREE.CylinderGeometry(q[0],q[0],1,14,1,true),
+      new THREE.MeshBasicMaterial({color:q[1],transparent:true,opacity:q[2],blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+    mesh.add(m);
+  });
+  mesh.visible=false;scene.add(mesh);
+  f.giga={t:0,dur:dur,c:c,tick:0,n:0,mesh:mesh};gigaList.push(f);
+  f.chgT=Math.max(f.chgT||0,c>0?dur+1:0);
+  f.gaugeLowT=Math.max(f.gaugeLowT||0,dur+1);f.ultLockT=Math.max(f.ultLockT||0,dur+0.3);
+  f.attack={kind:"beam",t:0,move:"recoil",hitTimes:{},data:{start:0.12,active:dur,rec:0.3,range:0,arc:0}};
+}
+function gigaEnd(f,from,dir){
+  var len=1.4;
+  for(;len<28;len+=0.5){
+    var px=from.x+dir.x*len,py=from.y+dir.y*len,pz=from.z+dir.z*len,hit=false;
+    for(var i=0;i<game.stage.walls.length;i++){var w=game.stage.walls[i];
+      if(Math.abs(px-w.x)<w.w/2&&Math.abs(pz-w.z)<w.d/2&&py<w.baseY+w.h&&py>w.baseY-0.5){hit=true;break;}}
+    if(hit||strikeBlock(from.x,from.y,from.z,px,py,pz,true))break;
+  }
+  return len;
+}
+function gigaStep(f,inp,dt){
+  var g=f.giga;
+  if(f.hitstun>0||f.guardBroken>0||!f.attack||f.attack.kind!=="beam"){gigaStop(f);if(f.attack&&f.attack.kind==="beam")f.attack=null;return;}
+  g.t+=dt;
+  /* 撃ちながら向きをゆっくり変えられる。一人称は視点がそのまま向き */
+  if(!(f.isPlayer&&game.viewMode==="fps")&&!f.remote){
+    var want=null;
+    if(f.isPlayer){if(Math.hypot(inp.mx,inp.mz)>0.3)want=Math.atan2(inp.mx,inp.mz);}
+    else{var o=nearestOpponent(f);if(o)want=Math.atan2(o.pos.x-f.pos.x,o.pos.z-f.pos.z);}
+    if(want!=null){var d=angDiff(want,f.face),m=(f.isPlayer?1.9:0.9)*dt;f.face+=clamp(d,-m,m);}
+  }
+  inp.mx=0;inp.mz=0;inp.jump=false;inp.atkDown=false;inp.atkUp=false;inp.special=false;inp.ult=false;inp.guard=false;inp.guardPressed=false;inp.dir=null;
+  f.vel.x*=0.8;f.vel.z*=0.8;if(!f.grounded)f.vel.y=Math.max(f.vel.y,0.3);
+  if(g.t<0.12)return;
+  var ap=f.aimPitch||0,dir=new THREE.Vector3(Math.sin(f.face)*Math.cos(ap),Math.sin(ap),Math.cos(f.face)*Math.cos(ap));
+  var from=new THREE.Vector3(f.pos.x+dir.x*1.0,f.pos.y+1.4*f.ch.scale,f.pos.z+dir.z*1.0),len=gigaEnd(f,from,dir);
+  var mesh=g.mesh;mesh.visible=true;
+  mesh.position.copy(from).addScaledVector(dir,len/2);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+  var wide=(1+0.7*g.c)*(0.9+0.14*Math.sin(g.t*55));
+  mesh.scale.set(wide,len,wide);
+  var last=g.t>=g.dur;
+  g.tick-=dt;
+  if(g.tick<=0||last){
+    g.tick=0.1;g.n++;
+    var tip=from.clone().addScaledVector(dir,len);
+    burst(tip,0xffd34d,6,5,0.25,0.3,0);burst(from,0xffffff,2,2,0.18,0.25,0);
+    shake=Math.max(shake,last?0.6:0.12);
+    if(g.n%2)SFX.laser();
+    var p=effPower(f),R=0.75*(1+0.7*g.c);
+    game.fighters.forEach(function(o){
+      if(o===f||o.dead)return;
+      var rel=new THREE.Vector3(o.pos.x,o.pos.y+1.05*o.ch.scale,o.pos.z).sub(from),s=rel.dot(dir);
+      if(s<-0.3||s>len+0.5||rel.addScaledVector(dir,-s).length()>R+0.55*o.ch.scale)return;
+      var stop=hitstop,hd=new THREE.Vector3(dir.x,0,dir.z).normalize();
+      if(applyHit(f,o,(last?7:1.05)*p,last?10.5:0.7,last?0.14:0,last?0.55:0.05,
+          {dir:hd,color:0xffcf3f,unblockable:true,noCounter:true,reach:true,big:last,moveKey:f.ch.id+":giga"+g.n}) && !last){
+        hitstop=Math.max(stop,0.012); /* 連続ヒットは止めを短くして、流れ続けて見せる */
+        o.hitstun=Math.max(o.hitstun,0.17);o.vel.multiplyScalar(0.25);
+      }
+    });
+  }
+  if(last){gigaStop(f);if(f.attack)f.attack.t=f.attack.data.start+f.attack.data.active;}
+}
+var chgToMenu0=toMenu;
+toMenu=function(){gigaClear();return chgToMenu0.apply(this,arguments);};
+var chgStart0=startBattle;
+startBattle=function(){gigaClear();return chgStart0.apply(this,arguments);};
+var chgReset0=resetFighter;
+resetFighter=function(f){gigaStop(f);f.spCharge=f.ultCharge=null;f.chgT=0;f.chgC=0;f.chargeStyle=null;return chgReset0.apply(this,arguments);};
+var chgResetInput0=resetTouchInput;
+resetTouchInput=function(){ /* 一時停止などで指が離れた扱いになっても、溜め技は暴発させない */
+  var f=game.player;if(f){f.spCharge=f.ultCharge=null;if(f.chargeT>=0)f.chargeT=-1;}
+  return chgResetInput0.apply(this,arguments);
+};
+
+/* --- 2つ目の攻撃ボタン: 通常 / 刺突 / 打撃 --- */
+var ALT_STYLES={normal:"通常",thrust:"刺突",blunt:"打撃"};
+var ALT_ICONS={
+  normal:'<svg viewBox="0 0 24 24"><path d="M5 19L15.5 8.5M14 4l6 6-3.2 1.2L12.8 7.2 14 4zM4 16l4 4M3 21l2.5-2.5"/></svg>',
+  thrust:'<svg viewBox="0 0 24 24"><path d="M3 21L17 7M13 4.5L21 3l-1.5 8L13 4.5zM3 13l4-4M11 21l4-4"/></svg>',
+  blunt:'<svg viewBox="0 0 24 24"><path d="M7 11V7.5a1.7 1.7 0 013.4 0V11m0-4.3a1.7 1.7 0 013.4 0V11m0-3.8a1.7 1.7 0 013.4 0V14c0 3.6-2.4 6-5.600 6H11c-2 0-3.3-.8-4.400-2.500L4.800 14.6c-.7-1.200.9-2.500 2-1.400L8.500 15M2.500 6l2 1.500M5 2.500L6 5"/></svg>'
+};
+var altStyle="thrust";
+try{var altSaved=localStorage.getItem("arena.alt");if(ALT_STYLES[altSaved])altStyle=altSaved;}catch(e){}
+function altSet(v){
+  if(!ALT_STYLES[v])return;
+  altStyle=v;try{localStorage.setItem("arena.alt",v);}catch(e){}
+  var b=$("btnAtkL");b.innerHTML=ALT_ICONS[v];
+  b.setAttribute("aria-label","2つ目の攻撃（"+ALT_STYLES[v]+"、長押しで溜め、上下にはじくと上下の技）");
+  document.querySelectorAll(".altSeg button").forEach(function(x){x.classList.toggle("sel",x.getAttribute("data-v")===v);});
+}
+(function(){
+  function seg(){
+    var d=document.createElement("div");d.className="seg altSeg";
+    Object.keys(ALT_STYLES).forEach(function(k){
+      var b=document.createElement("button");b.type="button";b.setAttribute("data-v",k);b.textContent=ALT_STYLES[k];
+      b.addEventListener("click",function(e){e.stopPropagation();altSet(k);});d.appendChild(b);
+    });
+    return d;
+  }
+  function row(){var r=document.createElement("div");r.className="optRow altRow";var l=document.createElement("span");l.className="lab";l.textContent="2つ目のボタン";r.appendChild(l);r.appendChild(seg());return r;}
+  var foe=$("foeSeg");if(foe)foe.closest(".optRow").insertAdjacentElement("afterend",row());
+  var au=$("pauseAudio");if(au)au.insertAdjacentElement("afterend",row());
+  var css=document.createElement("style");
+  css.textContent="#pauseSheet .altRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px}"+
+    "#chgBar{position:absolute;left:50%;top:calc(50% + 30px);width:120px;height:4px;margin-left:-60px;background:rgba(0,0,0,.45);border-radius:2px;overflow:hidden;opacity:0;pointer-events:none}"+
+    "#chgBar.on{opacity:1}#chgBar i{display:block;height:100%;width:0;background:#ffd34d}#chgBar.full i{background:#fff}"+
+    ".abtn.charging::after{content:'';position:absolute;inset:-6px;border-radius:50%;pointer-events:none;background:conic-gradient(#ffd34d calc(var(--chg,0)*360deg),rgba(255,255,255,.14) 0);"+
+    "-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}";
+  document.head.appendChild(css);
+  altSet(altStyle);
+})();
+var chgAttackData0=attackData;
+attackData=function(f,kind,charge){
+  if(kind!=="thrust"&&kind!=="blunt")return chgAttackData0.apply(this,arguments);
+  var p=effPower(f),sword=f.swordT>0,dm=sword?1.55:1,c=clamp(charge||0,0,1);
+  var range=f.ch.range+(sword?0.95:0)+(f.giantT>0?0.5:0)+(f.beastForm?0.45:0)+(f.dragonForm?0.7:0);
+  if(kind==="thrust"){
+    /* 刺突: 細く長い。踏み込んで突く。溜めるほど深く踏み込む */
+    var fx=Math.sin(f.face),fz=Math.cos(f.face);
+    if(f.grounded&&floorToward(f,fx,fz,1.5,1.5+c*3)){f.dashT=0.09+c*0.11;f.dashX=fx*(8+c*9);f.dashZ=fz*(8+c*9);}
+    return {dmg:(6.6+c*10)*p*dm,kb:4.4+c*5.4,kbs:0.08+c*0.06,up:0.3,start:0.11,active:0.14,rec:0.22+c*0.14,range:range+1.0+c*0.7,arc:0.5,big:c>0.6,c:c};
+  }
+  /* 打撃: 短く広い。重くて、ガードを削り、よく飛ばす */
+  return {dmg:(8.6+c*11)*p*dm,kb:6.2+c*6.2,kbs:0.1+c*0.07,up:0.55,start:0.17,active:0.16,rec:0.32+c*0.1,range:Math.max(1.6,range-0.1),arc:1.9,big:c>0.4,c:c};
+};
+/*V6_charge_END*/
+/*V6_ui_BEGIN*/
+/* ================= 顔アイコンと画面の見た目 ================= */
+/* 全キャラの顔を、ゲームの3Dモデルから起動後に1体ずつ描く（画像ファイルは増やさない） */
+var FACE_URL={},faceRig=null;
+function faceShot(i){
+  var ch=CHARS[i];
+  if(!faceRig){
+    var cv=document.createElement("canvas");cv.width=cv.height=128;
+    var r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
+    r.setSize(128,128,false);
+    if("outputColorSpace" in r)r.outputColorSpace=THREE.SRGBColorSpace;
+    r.toneMapping=THREE.ACESFilmicToneMapping;
+    var sc=new THREE.Scene();
+    sc.add(new THREE.HemisphereLight(0xdcebff,0x5a4c40,1.5));
+    var key=new THREE.DirectionalLight(0xfff2d8,2.4);key.position.set(2,3,4);sc.add(key);
+    var back=new THREE.DirectionalLight(0x8fb7ff,1.6);back.position.set(-3,2,-2);sc.add(back);
+    faceRig={cv:cv,r:r,sc:sc,cam:new THREE.PerspectiveCamera(24,1,0.05,40)};
+  }
+  var m=buildModel(ch),g=m.group,q=faceRig;
+  if(m.tele)m.tele.visible=false;if(m.bubble)m.bubble.visible=false;
+  q.sc.add(g);g.updateMatrixWorld(true);
+  var head=g.getObjectByName("Head"),at=new THREE.Vector3(),s=ch.scale||1;
+  if(head){head.getWorldPosition(at);at.y+=0.1*s;}
+  else{var box=new THREE.Box3().setFromObject(g);at.set(0,box.max.y-0.34*s,0);}
+  var dist=(0.5*s)/Math.tan(12*Math.PI/180);
+  q.cam.position.set(at.x+dist*0.34,at.y+dist*0.05,at.z+dist*0.94);q.cam.lookAt(at);
+  q.r.render(q.sc,q.cam);
+  var url=q.cv.toDataURL("image/webp",0.85);
+  q.sc.remove(g);
+  return url;
+}
+function faceApply(id){
+  var url=FACE_URL[id];if(!url)return;
+  document.querySelectorAll('img.face[data-id="'+id+'"]').forEach(function(im){im.src=url;im.classList.add("in");});
+}
+function faceImg(id){
+  return '<img class="face'+(FACE_URL[id]?" in":"")+'" data-id="'+id+'" alt="" src="'+(FACE_URL[id]||"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")+'">';
+}
+var faceQueue=null;
+function faceTick(){
+  if(!faceQueue){faceQueue=CHARS.map(function(c,i){return i;});}
+  var next=1200;
+  if(game.mode==="menu"){
+    for(var n=0;n<faceQueue.length;n++){
+      var i=faceQueue[n],id=CHARS[i].id;
+      if(glbState[id]==="loading")continue;
+      faceQueue.splice(n,1);
+      try{FACE_URL[id]=faceShot(i);faceApply(id);}catch(e){if(window.console)console.warn("face "+id+": "+e.message);}
+      break;
+    }
+    next=40;
+  }
+  if(faceQueue.length)setTimeout(faceTick,next);
+  else if(faceRig){faceRig.r.dispose();if(faceRig.r.forceContextLoss)faceRig.r.forceContextLoss();faceRig=null;}
+}
+
+/* 三人称: カメラと自分の間に入った木の葉は、その間だけ消す。幹は当たり判定があるので半透明で残す */
+var seeTrunks=[],seeList=[],seeV=new THREE.Vector3(),seeD=new THREE.Vector3(),seeC=new THREE.Vector3();
+var uiStart0=startBattle;
+startBattle=function(){
+  var r=uiStart0.apply(this,arguments);
+  seeList=[];scene.traverse(function(o){if(o.userData.seeThrough)seeList.push(o);});
+  seeTrunks=[];scene.traverse(function(o){if(o.userData.seeTrunk){o.material=o.material.clone();seeTrunks.push(o);}});
+  return r;
+};
+var uiCamera0=updateCamera;
+updateCamera=function(dt){
+  uiCamera0.apply(this,arguments);
+  var f=game.player;if(!f)return;
+  var tps=game.viewMode!=="fps"||f.dead;
+  seeV.set(f.pos.x,f.pos.y+1.2,f.pos.z).sub(camera.position);
+  var len2=seeV.lengthSq()||1;
+  seeList.forEach(function(m){
+    var hide=false;
+    if(tps){
+      m.getWorldPosition(seeC);seeD.copy(seeC).sub(camera.position);
+      var t=clamp(seeD.dot(seeV)/len2,0,1);
+      hide=seeD.addScaledVector(seeV,-t).length()<m.userData.seeThrough+0.6;
+    }
+    m.visible=!hide;
+  });
+  seeTrunks.forEach(function(m){
+    var fade=false;
+    if(tps){
+      /* 足元より手前の幹も画面を塞ぐので、高さは見ずに水平の距離で判定する */
+      m.getWorldPosition(seeC);
+      var px=seeC.x-camera.position.x,pz=seeC.z-camera.position.z,l=seeV.x*seeV.x+seeV.z*seeV.z||1;
+      var t=clamp((px*seeV.x+pz*seeV.z)/l,0,1);
+      fade=t<0.97&&Math.hypot(px-seeV.x*t,pz-seeV.z*t)<m.userData.seeTrunk+1;
+    }
+    if(m.material.transparent!==fade){m.material.transparent=fade;m.material.opacity=fade?0.25:1;m.material.depthWrite=!fade;m.material.needsUpdate=true;}
+  });
+};
+
+var uiBuildMenu0=buildMenu;
+buildMenu=function(){
+  uiBuildMenu0.apply(this,arguments);
+  var tiles=$("charGrid").children;
+  for(var i=0;i<tiles.length&&i<CHARS.length;i++){
+    var h=tiles[i].querySelector(".tileHead");
+    if(h&&!h.querySelector("img.face"))h.insertAdjacentHTML("afterbegin",faceImg(CHARS[i].id));
+  }
+};
+(function(){
+  var box=$("allBox");
+  if(box){
+    /* 一覧は開くたびに作り直されるので、作られた直後に顔を足す */
+    new MutationObserver(function(){
+      var btns=$("allGrid").children;
+      for(var i=0;i<btns.length&&i<CHARS.length;i++){
+        if(btns[i].querySelector("img.face"))continue;
+        /* 名前は顔より手前に出すため、要素に包む */
+        var t=btns[i].firstChild;
+        if(t&&t.nodeType===3){var nm=document.createElement("span");nm.className="allNm";btns[i].insertBefore(nm,t);nm.appendChild(t);}
+        btns[i].insertAdjacentHTML("afterbegin",faceImg(CHARS[i].id));
+      }
+    }).observe($("allGrid"),{childList:true});
+  }
+})();
+
+/* 戦闘中の名札: 顔・大きい％・残り数 */
+var uiBuildPlates0=buildPlates;
+buildPlates=function(){
+  uiBuildPlates0.apply(this,arguments);
+  var opp=0;
+  game.fighters.forEach(function(f){
+    var el=f.plateEl;if(!el)return;
+    el.style.setProperty("--cc",hexCss(plateColor(f)));
+    if(!FACE_URL[f.ch.id])try{FACE_URL[f.ch.id]=faceShot(CHARS.indexOf(f.ch));
+      if(faceQueue){var k=faceQueue.indexOf(CHARS.indexOf(f.ch));if(k>=0)faceQueue.splice(k,1);}}catch(e){}
+    el.insertAdjacentHTML("afterbegin",faceImg(f.ch.id));
+    if(!f.isPlayer){el.style.top="calc(env(safe-area-inset-top,0px) + "+(56+opp*44)+"px)";opp++;}
+  });
+};
+
+(function(){
+  var css=document.createElement("style");
+  css.textContent=[
+    /* 選択の帯: 顔が主役 */
+    ".tileHead{padding:0 0 4px 5px!important;position:relative}",
+    ".tile .face{position:absolute;left:5px;top:0;width:calc(100% - 5px);height:100%;object-fit:cover;object-position:50% 20%;opacity:0;transition:opacity .2s;pointer-events:none}",
+    ".tile .face.in{opacity:1}",
+    ".tileHead::after{content:'';position:absolute;left:5px;right:0;bottom:0;height:46%;background:linear-gradient(transparent,rgba(8,10,18,.92));pointer-events:none}",
+    ".tile .no,.tile .nm,.tile .tag{position:relative;z-index:1;text-shadow:0 1px 3px #000}",
+    ".tile .nm{font-size:13px}",
+    ".tile .tag{display:none}",
+    ".tile{flex-basis:68px}",
+    ".tile.sel{flex-basis:274px}.tile.sel .tileHead{flex-basis:88px}.tile.sel .tileDetail{flex:1 1 0;min-width:0}.tile.sel .no,.tile.sel .nm{color:#fff}",
+    /* 一覧 */
+    "#allGrid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important;gap:4px!important;grid-auto-rows:78px}",
+    "#allGrid button{position:relative;height:78px;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 3px 6px!important;border-left-width:3px!important}",
+    "#allBox{background:#080a12!important}#allGrid button .allNm{position:relative;z-index:1;white-space:nowrap}#allGrid button .face{z-index:0;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}#allGrid button .face.in{opacity:1}",
+    "#allGrid button{text-shadow:0 1px 3px #000,0 0 6px #000}#allGrid button small{display:none!important}",
+    "#allGrid button.sel{outline:3px solid #ffd34d;outline-offset:-3px;color:#fff!important}",
+    /* 戦闘中の名札 */
+    ".plate{height:40px!important;padding:0 12px 0 0!important;background:linear-gradient(90deg,rgba(12,15,24,.9),rgba(12,15,24,.62))!important;border-left:0!important;border-bottom:2px solid var(--cc,#fff);border-radius:6px;overflow:hidden}",
+    ".plate.me{height:48px!important}",
+    ".plate .face{width:42px;height:40px;flex:none;object-fit:cover;background:radial-gradient(circle at 50% 60%,var(--cc,#888),#141826 75%)}",
+    ".plate.me .face{width:52px;height:48px}",
+    ".plate .pct{font-size:25px!important;-webkit-text-stroke:3px #10131d;paint-order:stroke fill}",
+    ".plate.me .pct{font-size:31px!important}",
+    ".plate .who .dot{display:none}",
+    ".plate .guardbar{left:58px!important;right:8px!important}.plate .ultbar{left:58px!important;right:8px!important}",
+    /* 攻撃ボタンの主従と、超必殺の満ち具合 */
+    "#btnAtk{background:rgba(255,255,255,.2)!important;border-width:2px!important}",
+    "#btnAtkL{border-color:rgba(255,211,77,.75)!important}",
+    "#btnUlt::before{content:'';position:absolute;inset:-4px;border-radius:50%;pointer-events:none;background:conic-gradient(#ffb52e calc(var(--cd,0)*360deg),transparent 0);",
+    "-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}",
+    "@media (orientation:portrait){.plate.me .face{width:38px}.plate.me{gap:4px!important;padding-right:6px!important;max-width:calc(50vw - 36px)}.plate.me .who{display:none}.plate.me .pct{font-size:25px!important}.plate .stocks{letter-spacing:0!important}.plate.me .guardbar,.plate.me .ultbar{left:44px!important}}",
+    "@media (orientation:portrait){.plate.opp .who span:last-child{max-width:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}"
+  ].join("");
+  document.head.appendChild(css);
+})();
+setTimeout(faceTick,600);
+/*V6_ui_END*/
 buildMenu();
 setupPreview();
 loadGLBModels();
