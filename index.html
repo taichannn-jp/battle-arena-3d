@@ -10177,7 +10177,7 @@ updateFighter=function(f,inp,dt,st){
     }else if(inp.special||inp.atkDown)chargeSet(f,0,0);
   }
   var r=chgUpdate0.call(this,f,inp,dt,st);
-  if(f.isPlayer)chargeHud(f);
+  if(f.isPlayer){chargeHud(f);altCooldown();}
   return r;
 };
 
@@ -10187,7 +10187,7 @@ function chargeHud(f){
   if(!chgBar){chgBar=document.createElement("div");chgBar.id="chgBar";chgBar.innerHTML="<i></i>";($("hud")||document.body).appendChild(chgBar);}
   var c=-1,btn="";
   if(f.ultCharge){c=chargeLevel(f.ultCharge.t);btn="btnUlt";}
-  else if(f.spCharge){c=chargeLevel(f.spCharge.t);btn="btnSp";}
+  else if(f.spCharge){c=chargeLevel(f.spCharge.t);btn=altSpHeld()?"btnAtkL":"btnSp";}
   else if(f.chargeT>0.3){c=clamp((f.chargeT-0.3)/0.6,0,1);btn=btnState.alt?"btnAtkL":"btnAtk";}
   var key=c<0?"":btn+Math.round(c*40);
   if(key===chgShown)return;
@@ -10291,8 +10291,9 @@ resetTouchInput=function(){ /* 一時停止などで指が離れた扱いにな�
 };
 
 /* --- 2つ目の攻撃ボタン: 通常 / 刺突 / 打撃 --- */
-var ALT_STYLES={normal:"通常",thrust:"刺突",blunt:"打撃"};
+var ALT_STYLES={normal:"通常",thrust:"刺突",blunt:"打撃",special:"必殺"};
 var ALT_ICONS={
+  special:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>',
   normal:'<svg viewBox="0 0 24 24"><path d="M5 19L15.5 8.5M14 4l6 6-3.2 1.2L12.8 7.2 14 4zM4 16l4 4M3 21l2.5-2.5"/></svg>',
   thrust:'<svg viewBox="0 0 24 24"><path d="M3 21L17 7M13 4.5L21 3l-1.5 8L13 4.5zM3 13l4-4M11 21l4-4"/></svg>',
   blunt:'<svg viewBox="0 0 24 24"><path d="M7 11V7.5a1.7 1.7 0 013.4 0V11m0-4.3a1.7 1.7 0 013.4 0V11m0-3.8a1.7 1.7 0 013.4 0V14c0 3.6-2.4 6-5.600 6H11c-2 0-3.3-.8-4.400-2.500L4.800 14.6c-.7-1.200.9-2.500 2-1.400L8.500 15M2.500 6l2 1.500M5 2.500L6 5"/></svg>'
@@ -10303,7 +10304,7 @@ function altSet(v){
   if(!ALT_STYLES[v])return;
   altStyle=v;try{localStorage.setItem("arena.alt",v);}catch(e){}
   var b=$("btnAtkL");b.innerHTML=ALT_ICONS[v];
-  b.setAttribute("aria-label","2つ目の攻撃（"+ALT_STYLES[v]+"、長押しで溜め、上下にはじくと上下の技）");
+  b.setAttribute("aria-label",v==="special"?"2つ目のボタン（必殺技、長押しで溜め）":"2つ目の攻撃（"+ALT_STYLES[v]+"、長押しで溜め、上下にはじくと上下の技）");
   document.querySelectorAll(".altSeg button").forEach(function(x){x.classList.toggle("sel",x.getAttribute("data-v")===v);});
 }
 (function(){
@@ -10341,6 +10342,32 @@ attackData=function(f,kind,charge){
   /* 打撃: 短く広い。重くて、ガードを削り、よく飛ばす */
   return {dmg:(8.6+c*11)*p*dm,kb:6.2+c*6.2,kbs:0.1+c*0.07,up:0.55,start:0.17,active:0.16,rec:0.32+c*0.1,range:Math.max(1.6,range-0.1),arc:1.9,big:c>0.4,c:c};
 };
+
+/* --- 2つ目のボタンを「必殺」にした時は、右の必殺ボタンと同じ働き(長押しで溜め) --- */
+function altSpHeld(){for(var id in activePointers)if(activePointers[id].alt2)return true;return false;}
+var altCdShown="";
+function altCooldown(){
+  var v=altStyle==="special"?$("btnSp").style.getPropertyValue("--cd"):"";
+  if(v!==altCdShown){altCdShown=v;$("btnAtkL").style.setProperty("--cd",v||"0");}
+}
+var altSync0=syncBtnVisuals;
+syncBtnVisuals=function(){
+  altSync0.apply(this,arguments);
+  if(altStyle!=="special")return;
+  var left=false,right=false;
+  for(var id in activePointers){var q=activePointers[id];if(q.role==="sp"){if(q.alt2)left=true;else right=true;}}
+  $("btnAtkL").classList.toggle("on",left);$("btnSp").classList.toggle("on",right);
+};
+/* 本体の割り当て(攻撃)より先に受けて、必殺として扱う */
+$("btnAtkL").addEventListener("pointerdown",function(e){
+  if(altStyle!=="special")return;
+  e.preventDefault();e.stopImmediatePropagation();audio();
+  claimPointer(e,"sp",this);activePointers[e.pointerId].alt2=true;
+  btnState.spBuf=16;inputBuf.sp=0.22;syncBtnVisuals();
+},true);
+/* キーボードの2つ目の攻撃(I)は、必殺を選んでいる間は通常の攻撃（必殺はKキー） */
+var altInput0=playerInput;
+playerInput=function(){var inp=altInput0.apply(this,arguments);if(inp.alt==="special")inp.alt=null;return inp;};
 /*V6_charge_END*/
 /*V6_ui_BEGIN*/
 /* ================= 顔アイコンと画面の見た目 ================= */
@@ -10462,7 +10489,7 @@ buildMenu=function(){
   }
 })();
 
-/* 戦闘中の名札: 顔・大きい％・残り数 */
+/* 戦闘中の名札: 小さく端に。顔アイコンは対戦中は出さない */
 var uiBuildPlates0=buildPlates;
 buildPlates=function(){
   uiBuildPlates0.apply(this,arguments);
@@ -10470,10 +10497,7 @@ buildPlates=function(){
   game.fighters.forEach(function(f){
     var el=f.plateEl;if(!el)return;
     el.style.setProperty("--cc",hexCss(plateColor(f)));
-    if(!FACE_URL[f.ch.id])try{FACE_URL[f.ch.id]=faceShot(CHARS.indexOf(f.ch));
-      if(faceQueue){var k=faceQueue.indexOf(CHARS.indexOf(f.ch));if(k>=0)faceQueue.splice(k,1);}}catch(e){}
-    el.insertAdjacentHTML("afterbegin",faceImg(f.ch.id));
-    if(!f.isPlayer){el.style.top="calc(env(safe-area-inset-top,0px) + "+(56+opp*44)+"px)";opp++;}
+    if(!f.isPlayer){el.style.top="calc(env(safe-area-inset-top,0px) + "+(50+opp*27)+"px)";opp++;}
   });
 };
 
@@ -10497,26 +10521,568 @@ buildPlates=function(){
     "#allGrid button{text-shadow:0 1px 3px #000,0 0 6px #000}#allGrid button small{display:none!important}",
     "#allGrid button.sel{outline:3px solid #ffd34d;outline-offset:-3px;color:#fff!important}",
     /* 戦闘中の名札 */
-    ".plate{height:40px!important;padding:0 12px 0 0!important;background:linear-gradient(90deg,rgba(12,15,24,.9),rgba(12,15,24,.62))!important;border-left:0!important;border-bottom:2px solid var(--cc,#fff);border-radius:6px;overflow:hidden}",
-    ".plate.me{height:48px!important}",
-    ".plate .face{width:42px;height:40px;flex:none;object-fit:cover;background:radial-gradient(circle at 50% 60%,var(--cc,#888),#141826 75%)}",
-    ".plate.me .face{width:52px;height:48px}",
-    ".plate .pct{font-size:25px!important;-webkit-text-stroke:3px #10131d;paint-order:stroke fill}",
-    ".plate.me .pct{font-size:31px!important}",
+    ".plate{height:23px!important;gap:5px!important;padding:0 7px!important;background:rgba(12,15,24,.55)!important;border-left:0!important;border-bottom:2px solid var(--cc,#fff);border-radius:5px;overflow:hidden}",
+    ".plate.me{height:32px!important;padding-bottom:5px!important}",
+    ".plate .who{font-size:10px!important}",
+    ".plate .pct{font-size:15px!important;-webkit-text-stroke:2px #10131d;paint-order:stroke fill}",
+    ".plate .pct small{font-size:9px!important}",
+    ".plate.me .pct{font-size:20px!important}",
     ".plate .who .dot{display:none}",
-    ".plate .guardbar{left:58px!important;right:8px!important}.plate .ultbar{left:58px!important;right:8px!important}",
+    ".plate .stocks{font-size:7px!important;letter-spacing:1px!important}",
+    ".plate .held{font-size:9px!important}",
+    ".plate .guardbar{left:7px!important;right:7px!important;bottom:6px!important;height:2px!important}.plate .ultbar{left:7px!important;right:7px!important;bottom:2px!important;height:2px!important}",
     /* 攻撃ボタンの主従と、超必殺の満ち具合 */
     "#btnAtk{background:rgba(255,255,255,.2)!important;border-width:2px!important}",
     "#btnAtkL{border-color:rgba(255,211,77,.75)!important}",
     "#btnUlt::before{content:'';position:absolute;inset:-4px;border-radius:50%;pointer-events:none;background:conic-gradient(#ffb52e calc(var(--cd,0)*360deg),transparent 0);",
     "-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}",
-    "@media (orientation:portrait){.plate.me .face{width:38px}.plate.me{gap:4px!important;padding-right:6px!important;max-width:calc(50vw - 36px)}.plate.me .who{display:none}.plate.me .pct{font-size:25px!important}.plate .stocks{letter-spacing:0!important}.plate.me .guardbar,.plate.me .ultbar{left:44px!important}}",
-    "@media (orientation:portrait){.plate.opp .who span:last-child{max-width:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}"
+    "@media (orientation:portrait){.plate.me{max-width:calc(50vw - 36px)}.plate.me .who{display:none}.plate.opp .who span:last-child{max-width:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}"
   ].join("");
   document.head.appendChild(css);
 })();
 setTimeout(faceTick,600);
 /*V6_ui_END*/
+/*V6_bgm_BEGIN*/
+/* ================= BGM =================
+   場面ごとのオリジナル曲（コード生成）。PVの曲と同じ楽器(scoreOpen/scoreNote/scoreDrum)を使う。
+   本体の関数には手を入れず、game.mode を見て曲を切り替える。
+   起動直後は音が出せないので「タップしてはじめる」画面を出し、そのタップで解禁してPVを流す。 */
+(function(){
+  var SEMI={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
+  function midi(n){var m=/^([A-G][#b]?)(\d)$/.exec(n);return m?12*(+m[2]+1)+SEMI[m[1]]:null;}
+  /* "Em" "C" "Bsus" -> [低音, オクターブ上, 5度, 根音, 3度] */
+  function chord(name){
+    var m=/^([A-G][#b]?)(m|sus)?$/.exec(name),pc=SEMI[m[1]],b=pc<10?36+pc:24+pc,third=m[2]==="m"?3:m[2]==="sus"?5:4;
+    return [b,b+12,b+19,b+24,b+24+third];
+  }
+  /* "E5:2 -:2 G5:4" -> [[midi, 8分音符の位置, 長さ]] （1小節は8） */
+  function melody(str){
+    var at=0,out=[];
+    if(str)str.trim().split(/\s+/).forEach(function(tok){var p=tok.split(":"),len=+p[1],n=midi(p[0]);if(n!=null)out.push([n,at,len]);at+=len;});
+    out.len=at;return out;
+  }
+  /* 節: 和音(1小節1つ)・旋律・伴奏の型 */
+  function sec(chords,mel,o){
+    var c=chords.split(" ");
+    return c.map(function(name,i){return {ch:chord(name),mel:melody(mel[i]),o:o,first:i===0,last:i===c.length-1};});
+  }
+  function form(bpm,level,secs,loopFrom){
+    return {bpm:bpm,level:level,bars:[].concat.apply([],secs),loopFrom:loopFrom?secs.slice(0,loopFrom).reduce(function(s,x){return s+x.length;},0):0};
+  }
+  var T={};
+
+  /* ---- タイトル: 堂々とした凱旋曲（ニ長調） ---- */
+  (function(){
+    var A=["D5:3 A4:1 D5:2 F#5:2","E5:3 C#5:1 A4:4","B4:2 D5:2 G5:3 F#5:1","E5:6 -:2",
+           "F#5:3 E5:1 D5:2 A4:2","B4:2 D5:2 F#5:4","G5:3 F#5:1 E5:2 D5:2","C#5:2 E5:2 A5:4"];
+    var B=["B4:4 D5:4","A4:4 F#5:4","G5:3 A5:1 B5:4","A5:6 -:2",
+           "G5:2 F#5:2 E5:2 D5:2","F#5:4 D5:4","E5:2 F#5:2 G5:2 E5:2","A5:2 G5:2 E5:2 C#5:2"];
+    T.title=form(100,1,[
+      sec("D A G A D Bm G A",A,{drums:"march",bass:"half",arp:0,lead:"brass"}),
+      sec("Bm D G D G D Em A",B,{drums:"soft",bass:"hold",arp:8,lead:"string"}),
+      sec("D A G A D Bm G A",A,{drums:"march",bass:"half",arp:8,lead:"brass",double:true,crash:true})
+    ]);
+  })();
+
+  /* ---- キャラ選択: 軽く跳ねる（ヘ長調） ---- */
+  (function(){
+    var A=["A5:1 -:1 C6:1 -:1 A5:2 F5:2","G5:3 A5:1 G5:2 E5:2","F5:1 -:1 A5:1 -:1 D6:2 C6:2","A#5:4 F5:2 D5:2",
+           "A5:1 -:1 C6:1 -:1 F6:2 C6:2","E6:3 D6:1 C6:2 G5:2","A#5:2 D6:2 C6:2 A#5:2","C6:4 G5:2 -:2"];
+    var B=["D5:2 F5:2 A5:4","C5:2 E5:2 G5:4","A#4:2 D5:2 F5:3 G5:1","A5:4 C6:4",
+           "D6:3 C6:1 A5:4","C6:3 A#5:1 G5:4","F5:2 A5:2 A#5:2 D6:2","C6:6 -:2"];
+    T.select=form(112,.85,[
+      sec("F C Dm Bb F C Bb C",A,{drums:"soft",bass:"walk",arp:8,lead:"bell"}),
+      sec("Dm C Bb F Dm C Bb C",B,{drums:"half",bass:"half",arp:0,lead:"flute"}),
+      sec("F C Dm Bb F C Bb C",A,{drums:"drive",bass:"walk",arp:8,lead:"bell",counter:true})
+    ]);
+  })();
+
+  /* ---- 対戦: A=主題 B=展開 C=静めてから盛り上げ A'=重ねて再現 ---- */
+  function battle(bpm,a,am,b,bm,c,cm){
+    return form(bpm,1,[
+      sec(a,am,{drums:"drive",bass:"eighth",arp:8,lead:"brass"}),
+      sec(b,bm,{drums:"drive",bass:"eighth",arp:16,lead:"string",counter:true}),
+      sec(c,cm,{drums:"half",bass:"hold",arp:16,lead:"flute",build:true}),
+      sec(a,am,{drums:"full",bass:"eighth",arp:16,lead:"brass",double:true,crash:true})
+    ]);
+  }
+  /* 空と海（ホ短調・冒険） */
+  T.battleSky=battle(150,
+    "Em C G D Em C Am B",
+    ["E5:2 B4:1 E5:1 G5:3 F#5:1","E5:2 G5:2 C6:3 B5:1","B5:3 A5:1 G5:2 D5:2","F#5:2 A5:2 D6:4",
+     "E6:2 B5:1 E6:1 D6:2 B5:2","C6:3 B5:1 G5:4","A5:2 C6:2 E6:2 C6:2","B5:4 D#5:2 F#5:2"],
+    "C D Bm Em C D B B",
+    ["G5:4 E5:2 G5:2","A5:4 F#5:2 A5:2","B5:3 A5:1 F#5:4","G5:2 F#5:2 E5:4",
+     "C6:3 D6:1 E6:4","D6:3 E6:1 F#6:4","D#6:2 B5:2 F#5:2 B5:2","D#6:6 -:2"],
+    "Am Em Am Em C D Bsus B",
+    ["A4:4 C5:4","B4:6 -:2","C5:4 E5:4","G5:6 -:2",
+     "E5:4 G5:4","F#5:4 A5:4","E5:2 F#5:2 B5:4","D#5:2 F#5:2 B5:2 D#6:2"]);
+  /* 城と地下（ハ短調・重厚） */
+  T.battleDark=battle(138,
+    "Cm Ab Fm G Cm Eb Fm G",
+    ["C5:3 G4:1 C5:2 D#5:2","G#5:3 G5:1 D#5:4","F5:2 G#5:2 C6:3 A#5:1","B5:4 G5:2 D5:2",
+     "D#5:2 G5:2 C6:4","A#5:3 G5:1 D#6:4","F6:2 D#6:2 C6:2 G#5:2","G5:4 B5:2 D6:2"],
+    "Ab Bb Gm Cm Ab Bb G G",
+    ["C6:4 G#5:2 C6:2","D6:4 A#5:2 D6:2","A#5:3 A5:1 A#5:2 G5:2","C6:2 D6:2 D#6:4",
+     "D#6:3 C6:1 G#5:4","F6:3 D6:1 A#5:4","G5:2 B5:2 D6:2 F6:2","D6:6 -:2"],
+    "Fm Cm Fm Cm Ab Bb Gsus G",
+    ["F4:4 G#4:4","G4:6 -:2","G#4:4 C5:4","D#5:6 -:2",
+     "C5:4 D#5:4","D5:4 F5:4","C5:2 D5:2 G5:4","B4:2 D5:2 G5:2 B5:2"]);
+  /* 火口（イ短調・激しい） */
+  T.battleFire=battle(162,
+    "Am Am F G Am Am Bb E",
+    ["A5:1 A5:1 E5:1 A5:1 C6:2 B5:2","A5:2 E5:2 G5:1 A5:3","C6:1 C6:1 A5:1 C6:1 F6:2 E6:2","D6:2 B5:2 G5:4",
+     "E6:3 D6:1 C6:2 B5:2","C6:1 B5:1 A5:2 E5:4","F5:2 A#5:2 D6:2 F6:2","E6:4 G#5:2 B5:2"],
+    "F G Em Am F G E E",
+    ["A5:3 C6:1 F6:4","B5:3 D6:1 G6:4","G6:2 E6:2 B5:4","C6:2 B5:2 A5:4",
+     "F5:2 A5:2 C6:2 F6:2","G5:2 B5:2 D6:2 G6:2","E6:2 D6:1 C6:1 B5:2 G#5:2","E6:6 -:2"],
+    "Dm Am Dm Am F G Esus E",
+    ["D5:4 F5:4","E5:6 -:2","F5:4 A5:4","C6:6 -:2",
+     "A5:4 C6:4","B5:4 D6:4","A5:2 B5:2 E6:4","G#5:2 B5:2 E6:2 G#6:2"]);
+  /* 雪山と遺跡と塔（ト短調寄りドリアン・疾走） */
+  T.battleWild=battle(144,
+    "Gm F C Gm Gm F Eb D",
+    ["G5:3 D5:1 G5:2 A#5:2","A5:3 F5:1 C5:4","E5:2 G5:2 C6:2 E6:2","D6:4 A#5:4",
+     "D6:2 G5:1 D6:1 F6:2 D6:2","C6:3 A5:1 F5:4","G5:2 A#5:2 D#6:2 G6:2","F#6:4 D6:2 A5:2"],
+    "Eb F Dm Gm Eb F D D",
+    ["A#5:4 G5:2 A#5:2","C6:4 A5:2 C6:2","D6:3 C6:1 A5:4","A#5:2 A5:2 G5:4",
+     "D#6:3 D6:1 A#5:4","F6:3 D#6:1 C6:4","D6:2 A5:2 F#5:2 A5:2","D6:6 -:2"],
+    "Cm Gm Cm Gm Eb F Dsus D",
+    ["C5:4 D#5:4","D5:6 -:2","D#5:4 G5:4","A#5:6 -:2",
+     "G5:4 A#5:4","A5:4 C6:4","G5:2 A5:2 D6:4","F#5:2 A5:2 D6:2 F#6:2"]);
+
+  /* ---- 結果: 短いファンファーレのあと、落ち着いた曲を繰り返す ---- */
+  (function(){
+    var loop=["E5:4 G5:4","A5:6 G5:2","F5:4 A5:4","G5:8","E5:4 C6:4","B5:4 A5:4","A5:2 G5:2 F5:2 A5:2","G5:6 -:2"];
+    var calm=sec("C F Dm G C Am F G",loop,{drums:"none",bass:"half",arp:8,lead:"flute",soft:true});
+    T.win=form(120,1.1,[
+      sec("C F G C",["G4:1 C5:1 E5:1 G5:3 E5:2","A5:1 A5:1 A5:1 C6:3 A5:2","B5:2 C6:1 D6:3 B5:2","C6:8"],{drums:"full",bass:"half",arp:16,lead:"brass",double:true,crash:true}),
+      calm],1);
+    T.lose=form(84,.9,[
+      sec("Am F E E",["E5:3 D5:1 C5:4","C5:3 A4:1 F4:4","B4:4 G#4:4","E4:8"],{drums:"none",bass:"hold",arp:0,lead:"string"}),
+      sec("Am F C G Dm Am E E",["A4:4 C5:4","F5:8","E5:4 G5:4","D5:8","F5:4 A5:4","E5:8","G#4:4 B4:4","E5:6 -:2"],{drums:"none",bass:"hold",arp:8,lead:"flute",soft:true})],1);
+  })();
+
+  var STAGE_TRACK={sky:"battleSky",ship:"battleSky",castle:"battleDark",temple:"battleDark",volcano:"battleFire",snow:"battleWild",ruins:"battleWild",orbit:"battleWild"};
+  var LEAD={brass:{cut:900,cut2:2600,att:.03,rel:.12,det:[-6,6],vol:.085},string:{cut:700,cut2:2200,att:.07,rel:.2,det:[-9,8],vol:.08},
+            bell:{type:"triangle",cut:5000,att:.005,rel:.25,det:[0,1200],sus:.35,vol:.11},flute:{type:"triangle",cut:2600,att:.05,rel:.16,det:[-4,4],vol:.13}};
+
+  function renderBar(S,tr,i,t){
+    var b=tr.bars[i],o=b.o,ch=b.ch,len=240/tr.bpm,e=len/8,L=LEAD[o.lead],k,soft=o.soft?.6:1;
+    /* 和音 */
+    ch.slice(2).forEach(function(n){scoreNote(S,n,t,len*.96,.026*soft,{det:[-9,8],cut:600,cut2:o.drums==="full"?2100:1300,att:.08,rel:.25});});
+    /* 低音 */
+    var bass={cut:520,type:"triangle",det:[0,-1200],rel:.06};
+    if(o.bass==="eighth")for(k=0;k<8;k++)scoreNote(S,ch[k%4===3?1:0],t+k*e,e*.7,.12,bass);
+    else if(o.bass==="walk")[[0,0],[2,1],[4,2],[6,1]].forEach(function(w){scoreNote(S,w[1]===2?ch[2]-12:ch[w[1]],t+w[0]*e,e*1.5,.13,bass);});
+    else if(o.bass==="half"){scoreNote(S,ch[0],t,e*3.6,.14,bass);scoreNote(S,ch[0],t+4*e,e*3.6,.12,bass);}
+    else scoreNote(S,ch[0],t,len*.96,.13,bass);
+    /* 分散和音 */
+    if(o.arp){var P=[3,4,2,4,3,4,1,4],step=len/o.arp;
+      for(k=0;k<o.arp;k++)scoreNote(S,ch[P[k%8]]+12,t+k*step,step*.6,(k%4===0?.03:.02)*soft,{det:[5],cut:2600,q:1.3,rel:.05});}
+    /* 旋律 */
+    b.mel.forEach(function(n){var du=n[2]*e*.9;
+      scoreNote(S,n[0],t+n[1]*e,du,L.vol,L);
+      if(o.double)scoreNote(S,n[0]-12,t+n[1]*e,du,L.vol*.6,{det:[0,11],cut:900,cut2:2000,att:.04,rel:.14});});
+    /* 対旋律: 裏拍の和音 */
+    if(o.counter)[1,5].forEach(function(h){scoreNote(S,ch[4]+12,t+h*e,e*.8,.03,{det:[-7,7],cut:1500,att:.02,rel:.08});});
+    /* 打楽器 */
+    var low={march:[0,3,4],soft:[0,4],half:[0],drive:[0,3,4,7],full:[0,2,3,4,6,7]}[o.drums]||[];
+    var tap={march:[2,6,7,7.5],soft:[2,6],half:[4],drive:[2,6],full:[2,6]}[o.drums]||[];
+    low.forEach(function(h){scoreDrum(S,t+h*e,h===0?.36:.24,"low");});
+    tap.forEach(function(h){scoreDrum(S,t+h*e,h%1?.07:.13,"tap");});
+    if(o.drums==="drive"||o.drums==="full")for(k=0;k<8;k++)scoreDrum(S,t+k*e,k%2?.018:.032,"tap");
+    if(b.first&&o.crash)scoreDrum(S,t,.1,"crash");
+    if(b.last&&o.drums!=="none"){ /* 節の切れ目のフィル */
+      if(o.build){scoreDrum(S,t,.06,"rise");for(k=8;k<16;k++)scoreDrum(S,t+k*e/2,.04+.015*(k-8),"tap");}
+      else [6,6.5,7,7.5].forEach(function(h,j){scoreDrum(S,t+h*e,.07+.03*j,"tap");});
+    }
+  }
+
+  /* ---- PVの曲にファンファーレと打楽器の連打を重ねる ---- */
+  var scoreBar0=scoreBar;
+  function fan(S,t,notes){
+    var e=BAR/8;
+    notes.forEach(function(n){[[0,.07],[-5,.045],[-12,.045]].forEach(function(h){
+      scoreNote(S,n[0]+h[0],t+n[1]*e,n[2]*e*.85,h[1],{det:[-7,7],cut:1000,cut2:3200,att:.02,rel:.12});});});
+  }
+  function roll(S,t,from,to){var e=BAR/8;for(var k=from*4;k<to*4;k++)scoreDrum(S,t+k*e/4,.06+.16*(k-from*4)/((to-from)*4),"low");}
+  scoreBar=function(S,b,t){
+    scoreBar0(S,b,t);
+    var i=SONG.indexOf(b),s=SONG_SHORT.indexOf(b);
+    if(i===0||s===0){fan(S,t,[[62,0,1],[62,1,.5],[62,1.5,.5],[69,2,5]]);}
+    else if(i===1){fan(S,t,[[65,0,1],[65,1,.5],[65,1.5,.5],[74,2,3],[72,5,1],[76,6,2]]);roll(S,t,6,8);}
+    else if(i===9){fan(S,t,[[74,0,1],[74,1,.5],[74,1.5,.5],[81,2,2]]);}
+    else if(i===17||s===2){roll(S,t,4,8);}
+    else if(i===18||s===3){fan(S,t,[[74,0,1],[74,1,.5],[74,1.5,.5],[78,2,1],[81,3,1],[86,4,8]]);}
+  };
+
+  /* ---- 再生と切り替え ---- */
+  var bgmOn=true;
+  try{bgmOn=localStorage.getItem("arenaBgm")!=="0";}catch(e){}
+  var LEVEL=.34; /* masterVol に掛ける。効果音より控えめになる値（qa17/levels.mjs で測定） */
+  var base=null,cur=null,selecting=false,gate=null;
+  function quiet(){return muted||masterVol<=.01||!bgmOn;}
+  function fadeOut(c,tc){
+    var g=c.S.m;try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,tc);}catch(e){}
+    setTimeout(function(){try{g.disconnect();}catch(e){}},2500);
+  }
+  function startTrack(id){
+    if(!base)base=scoreOpen(AC,AC.destination,0);
+    var g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(T[id].level,t+.35);g.connect(base.m);
+    cur={id:id,S:{ctx:AC,m:g,noise:base.noise},i:0,next:t+.12};
+    if(/^battle/.test(id))scoreDrum(cur.S,t+.12,.14,"crash");
+  }
+  function want(){
+    var m=game.mode;
+    if(gate||m==="opening")return null; /* PVは専用の曲 */
+    if(m==="menu")return selecting?"select":"title";
+    if(m==="story")return "select";
+    if(m==="count"||m==="battle"||m==="pause")return STAGE_TRACK[(STAGES[game.selStage]||{}).id]||"battleSky";
+    if(m==="over")return game.winner===game.player?"win":"lose";
+    return "select";
+  }
+  function duck(){
+    if(game.mode==="pause"||(game.pvp&&$("pauseSheet").style.display==="flex"))return .35;
+    if(game.cine)return .45;
+    return 1;
+  }
+  function tick(){
+    syncBgmUI();
+    if(gate&&game.mode!=="opening")closeGate();
+    if(!AC)return;
+    /* PVの曲も音量・ミュートに追従させる */
+    if(op.music)op.music.s.m.gain.value=quiet()?0:masterVol*.62;
+    if(AC.state!=="running")return;
+    if(op.music)opMusic(); /* 描画が詰まってもPVの曲を途切れさせない */
+    var id=quiet()?null:want();
+    if(cur&&cur.id!==id){fadeOut(cur,.16);cur=null;}
+    if(!id){if(base)base.m.gain.value=0;return;}
+    if(!cur)startTrack(id);
+    base.m.gain.setTargetAtTime(masterVol*LEVEL*duck(),AC.currentTime,.08);
+    var tr=T[cur.id],len=240/tr.bpm;
+    if(cur.next<AC.currentTime)cur.next=AC.currentTime+.05; /* 処理落ち後にまとめて鳴らさない */
+    while(cur.next<AC.currentTime+.9){
+      renderBar(cur.S,tr,cur.i,cur.next);cur.next+=len;
+      if(++cur.i>=tr.bars.length)cur.i=tr.loopFrom;
+    }
+  }
+  function safeTick(){try{tick();}catch(e){if(window.__arenaErrors&&window.__arenaErrors.length<20)window.__arenaErrors.push("bgm "+String(e&&e.stack||e));}}
+  setInterval(safeTick,100);
+
+  /* 自動再生の制限: どの操作でも音を解禁する。裏に回ったら止める */
+  function unlock(){if(AC&&AC.state!=="running"&&!document.hidden){var p=AC.resume();if(p&&p.catch)p.catch(function(){});}else if(!AC)audio();}
+  ["pointerup","touchend","click","keydown"].forEach(function(ev){window.addEventListener(ev,unlock,true);});
+  document.addEventListener("visibilitychange",function(){if(!AC)return;var p=document.hidden?AC.suspend():AC.resume();if(p&&p.catch)p.catch(function(){});});
+
+  /* ---- ミュートの切り替え ---- */
+  var SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="on" d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  var css=document.createElement("style");
+  css.textContent=[
+    ".sndBtn{flex:none;width:34px;height:34px;padding:7px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(8,10,14,.45);pointer-events:auto;cursor:pointer}",
+    ".sndBtn svg{display:block;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}",
+    ".sndBtn .off{display:none}.sndBtn.muted .off{display:inline}.sndBtn.muted .on{display:none}",
+    "#opening .sndBtn{position:absolute;z-index:4;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 8dvh)}",
+    "#tapGate{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;",
+    "background:radial-gradient(ellipse at 50% 42%,#1d2a52,#05060c 72%);color:#fff;padding:0 16px}",
+    "#tapGate .en{font-size:12px;font-weight:800;letter-spacing:.55em;color:#cfe0ff}",
+    "#tapGate h1{margin:10px 0 44px;font-size:clamp(34px,10vmin,84px);font-weight:900;font-style:italic;transform:skewX(-6deg);text-shadow:4px 4px 0 rgba(0,0,0,.65)}",
+    "#tapGate h1 span{color:#ffd34d}",
+    "#tapGate .go{font-size:17px;font-weight:900;letter-spacing:.2em;animation:gateBlink 1.4s ease-in-out infinite}",
+    "#tapGate .sub{margin-top:10px;font-size:11px;font-weight:700;color:#9aa6c4}",
+    "#tapGate .sndBtn{position:absolute;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 14px)}",
+    "@keyframes gateBlink{50%{opacity:.35}}"
+  ].join("");
+  document.head.appendChild(css);
+  var sndBtns=[];
+  function sndButton(parent,before){
+    var b=document.createElement("button");b.type="button";b.className="sndBtn";b.setAttribute("aria-label","音のオン・オフ");b.innerHTML=SPK;
+    ["pointerdown","keydown"].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation();});});
+    b.addEventListener("click",function(e){e.stopPropagation();audio();setMuted(!muted);});
+    parent.insertBefore(b,before||null);sndBtns.push(b);return b;
+  }
+  sndButton($("menuHead"),$("howBtn")).id="menuSnd";
+  sndButton($("opening")).id="pvSnd";
+  /* 音量の行の下に、曲だけのオン・オフ */
+  var row=document.createElement("div");row.className="optRow";
+  row.innerHTML='<span class="lab">音楽</span><div class="seg" id="bgmSeg"><button data-v="1">あり</button><button data-v="0">なし</button></div>';
+  $("volSlider").closest(".optRow").insertAdjacentElement("afterend",row);
+  var pauseBgm=document.createElement("button");pauseBgm.type="button";pauseBgm.className="ghost";pauseBgm.id="pauseBgmBtn";
+  pauseBgm.style.cssText="min-height:32px;padding:6px 12px;font-size:12px";
+  $("pauseAudio").appendChild(pauseBgm);
+  function setBgm(v){bgmOn=!!v;try{localStorage.setItem("arenaBgm",bgmOn?"1":"0");}catch(e){}safeTick();}
+  row.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){setBgm(b.dataset.v==="1");});});
+  pauseBgm.addEventListener("click",function(){setBgm(!bgmOn);});
+  var uiKey="";
+  function syncBgmUI(){
+    var m=muted||masterVol<=.01,key=m+"|"+bgmOn;if(key===uiKey)return;uiKey=key;
+    sndBtns.forEach(function(b){b.classList.toggle("muted",m);b.setAttribute("aria-pressed",String(m));});
+    row.querySelectorAll("button").forEach(function(b){b.classList.toggle("sel",(b.dataset.v==="1")===bgmOn);});
+    pauseBgm.textContent=bgmOn?"音楽を切る":"音楽を入れる";
+  }
+  syncBgmUI();
+  var setMuted0=setMuted;setMuted=function(m){setMuted0(m);safeTick();};
+
+  /* キャラやステージを選び始めたら、タイトル曲から選択曲へ */
+  $("menu").addEventListener("pointerup",function(e){if(!(e.target.closest&&e.target.closest("#menuHead")))selecting=true;});
+
+  /* ---- タップ開始画面（起動直後のPVは音が出せないため） ---- */
+  function closeGate(){if(!gate)return;gate.remove();gate=null;}
+  function begin(){
+    if(!gate||gate.dataset.go)return;gate.dataset.go="1";
+    audio();
+    var done=false;
+    function play(){
+      if(done)return;done=true;
+      if(!gate)return;
+      closeGate();
+      game.viewMode=op.view||game.viewMode;game.matchMode=op.match||game.matchMode;
+      startOpening(false);
+    }
+    var p=AC&&AC.resume&&AC.resume();if(p&&p.then)p.then(play,play);
+    setTimeout(play,500);
+  }
+  gate=document.createElement("div");gate.id="tapGate";gate.setAttribute("role","button");gate.setAttribute("aria-label","タップしてはじめる");
+  gate.innerHTML='<div class="en">BATTLE ARENA</div><h1>3Dバトル<span>アリーナ</span></h1><div class="go">タップしてはじめる</div><div class="sub">音楽が流れます</div>';
+  $("opening").appendChild(gate); /* PVの層の中に置く */
+  sndButton(gate).id="gateSnd";
+  gate.addEventListener("pointerdown",function(e){e.stopPropagation();});
+  gate.addEventListener("click",function(e){e.stopPropagation();begin();});
+  window.addEventListener("keydown",function(e){
+    if(!gate)return;if(e.target&&e.target.id==="gateSnd")return;
+    e.stopImmediatePropagation();if(e.key!=="Tab"){e.preventDefault();begin();}},true);
+  var updateOpening0=updateOpening;updateOpening=function(dt,t){if(!gate)updateOpening0(dt,t);};
+  var startOpening0=startOpening;startOpening=function(full){startOpening0(full);safeTick();};
+  var endOpening0=endOpening;endOpening=function(){closeGate();var was=game.mode==="opening";endOpening0();if(was)selecting=false;safeTick();};
+  var startBattle0=window.startBattle;startBattle=function(){closeGate();selecting=true;return startBattle0.apply(this,arguments);};
+
+  window.__bgm={tracks:T,renderBar:renderBar,level:LEVEL,stageTrack:STAGE_TRACK,
+    state:function(){return {track:cur&&cur.id,bar:cur&&cur.i,gate:!!gate,on:bgmOn,muted:muted,ac:AC&&AC.state,gain:base&&base.m.gain.value,pv:!!op.music,mode:game.mode,selecting:selecting};},
+    ac:function(){return AC;},bus:function(){return base;}};
+})();
+/*V6_bgm_END*/
+/*V6_tidy_BEGIN*/
+/* ================= 対戦中の画面を塞がない ================= */
+/* 擬音の大きな文字は対戦中は出さない(PVだけ)。撃破・告知・ダメージ数字は小さく、端寄りに。 */
+var tidyOnomato0=spawnOnomato;
+spawnOnomato=function(){if(game.mode==="opening")return tidyOnomato0.apply(this,arguments);};
+var tidyBigWord0=bigWord;
+bigWord=function(txt,ms,cls){
+  if(game.mode==="opening")return tidyBigWord0.apply(this,arguments);
+  tidyBigWord0.call(this,txt,Math.min(ms||900,900),(cls?cls+" ":"")+"mini");
+  var el=$("bigWord");if(el)el.style.fontSize=Math.round(clamp(Math.min(window.innerWidth,window.innerHeight)*0.052,16,24))+"px";
+};
+var tidyDmg0=spawnDmgNum;
+spawnDmgNum=function(){
+  var layer=$("dmgLayer"),last=layer&&layer.lastChild;
+  tidyDmg0.apply(this,arguments);
+  var el=layer&&layer.lastChild;
+  if(el&&el!==last)el.style.fontSize=Math.max(12,Math.round(parseFloat(el.style.fontSize)*0.65))+"px";
+};
+(function(){
+  var css=document.createElement("style");
+  css.textContent=[
+    "#bigWord.mini{top:calc(env(safe-area-inset-top,0px) + 46px);-webkit-text-stroke-width:.16em;filter:none}",
+    "#bigWord.mini.show{animation:bigWordMini var(--bw,.9s) ease-out forwards}",
+    "@keyframes bigWordMini{0%{opacity:0;transform:translate(-50%,0) scale(1.25)}14%,75%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-4px) scale(1)}}",
+    "#banner{top:15%!important;font-size:clamp(18px,6vh,30px)!important;text-shadow:2px 2px 0 rgba(0,0,0,.7)!important}",
+    "#comboHud .num{font-size:clamp(18px,4.4vh,26px)!important}",
+    "@media (orientation:portrait){#bigWord.mini{top:24%}}"
+  ].join("");
+  document.head.appendChild(css);
+})();
+/*V6_tidy_END*/
+/*V6_sniper_BEGIN*/
+/* ================= アイのスコープ ================= */
+/* スコープボタン(PCはZ)で覗く/戻る。覗いている間は一人称の望遠になり、
+   攻撃・必殺のどのボタンでも狙撃(必殺「狙撃」と同じ威力・飛び・間隔)を照準の中心へ撃つ。
+   三人称で遊んでいた場合は、覗くのをやめると三人称に戻る。 */
+var SCOPE_CD=1.7,scope={on:false,back:null};
+function scopeCan(){var f=game.player;return !!f&&f.ch.id==="aiko"&&!f.dead&&(game.mode==="battle"||game.mode==="count");}
+function scopeOn(){
+  if(scope.on||!scopeCan()||game.cine)return;
+  var f=game.player;
+  scope.on=true;scope.back=game.viewMode;
+  if(game.viewMode!=="fps"){
+    var yaw=game.camYaw+Math.PI,o=nearestOpponent(f);
+    /* 画面の正面近くに相手がいれば、そちらを向いて覗き始める */
+    if(o){var to=Math.atan2(o.pos.x-f.pos.x,o.pos.z-f.pos.z);if(Math.abs(angDiff(to,yaw))<0.6)yaw=to;}
+    game.viewMode="fps";game.lookYaw=yaw;game.lookPitch=0;f.face=yaw;
+  }
+  f.chargeT=-1;f.spCharge=f.ultCharge=null;
+  scopeSync();
+}
+function scopeOff(){
+  if(!scope.on)return;
+  scope.on=false;
+  if(scope.back&&scope.back!=="fps"){
+    game.viewMode=scope.back;game.camYaw=game.lookYaw+Math.PI;game.camPitch=0.36;
+    var f=game.player;if(f)camPos.set(f.pos.x+Math.sin(game.camYaw)*10,f.pos.y+4.5,f.pos.z+Math.cos(game.camYaw)*10);
+  }
+  scope.back=null;
+  scopeSync();
+}
+function scopeToggle(){if(scope.on)scopeOff();else scopeOn();}
+/* 目の高さから、照準の向きへまっすぐ撃つ(対戦相手の画面でも同じ呼び出しで弾が出る) */
+function scopeShot(f){
+  var p=effPower(f),ap=f.aimPitch||0,c=Math.cos(ap);
+  var dir=new THREE.Vector3(Math.sin(f.face)*c,Math.sin(ap),Math.cos(f.face)*c);
+  var pos=new THREE.Vector3(f.pos.x,f.pos.y+1.62*f.ch.scale,f.pos.z).addScaledVector(dir,0.9);
+  spawnProjectile(f,{mesh:orbMesh(0.12,0x80e0ff,0x80e0ff),pos:pos,vel:dir.clone().multiplyScalar(70),life:0.75,
+    dmg:14*p,kb:8.6,kbs:0.11,color:0x80e0ff,radius:0.85,moveKey:f.ch.id+":sp"});
+  window.V6.cast(f,0.3,"bowshot");
+  f.specialCd=SCOPE_CD;
+  burst(pos,0x80e0ff,8,3,0.2,0.2,0);
+  if(f.isPlayer){game.lookPitch=clamp(game.lookPitch+0.02,-1.15,1.15);shake=Math.max(shake,0.12);}
+  SFX.shoot();
+  return true;
+}
+/* 対戦の送受信(pvp.js)の内側に入れる: 撃つと castSpecial(f,"aim") として相手にも伝わる */
+var scopeCast0=pvpCast0;
+pvpCast0=function(f,dir,st){
+  if(dir==="aim")return f.ch.id==="aiko"?scopeShot(f):false;
+  return scopeCast0.apply(this,arguments);
+};
+var scopeUpdate0=updateFighter;
+updateFighter=function(f,inp,dt,st){
+  if(scope.on&&f===game.player){
+    var fire=inp.atkDown||inp.special;
+    inp.atkDown=false;inp.atkUp=false;inp.atkHeld=false;inp.special=false;inp.spHeld=false;inp.dir=null;
+    f.chargeT=-1;
+    inp.mx*=0.45;inp.mz*=0.45;
+    if(fire){
+      btnState.atkBuf=0;btnState.atkUpBuf=0;btnState.spBuf=0;inputBuf.atk=0;inputBuf.atkUp=0;inputBuf.sp=0;
+      if(game.mode==="battle"&&f.specialCd<=0&&!f.attack&&chargeFree(f)){
+        f.face=game.lookYaw;f.aimPitch=game.lookPitch;chargeSet(f,0,0);
+        castSpecial(f,"aim",st);
+      }
+    }
+  }
+  return scopeUpdate0.call(this,f,inp,dt,st);
+};
+var scopeFov0=setFov;
+setFov=function(target,dt){
+  if(scope.on&&game.mode!=="over")target=window.innerWidth<window.innerHeight?32:24;
+  return scopeFov0.call(this,target,dt);
+};
+var scopeLook0=applyLook;
+applyLook=function(dx,dy){var k=scope.on?0.34:1;return scopeLook0.call(this,dx*k,dy*k);};
+var scopeVm0=updateViewmodel;
+updateViewmodel=function(dt){
+  scopeVm0.apply(this,arguments);
+  if(scope.on){if(vmGroup)vmGroup.visible=false;$("crosshair").style.display="none";}
+};
+var scopeToggleView0=toggleView;
+toggleView=function(){if(scope.on){scopeOff();return;}return scopeToggleView0.apply(this,arguments);};
+var scopeUlt0=doUltSpecial;
+doUltSpecial=function(f){if(f===game.player)scopeOff();return scopeUlt0.apply(this,arguments);};
+var scopeStart0=startBattle;
+startBattle=function(){scopeOff();var r=scopeStart0.apply(this,arguments);scopeSync();return r;};
+var scopeMenu0=toMenu;
+toMenu=function(){scopeOff();var r=scopeMenu0.apply(this,arguments);scopeSync();return r;};
+
+var scopeBtn=null,scopeView=null,scopeKey="";
+function scopeSync(){
+  if(!scopeBtn)return;
+  if(scope.on&&!scopeCan()&&game.mode!=="pause")scopeOff();
+  var f=game.player,show=!!f&&f.ch.id==="aiko"&&!f.dead&&(game.mode==="battle"||game.mode==="count"||game.mode==="pause");
+  var cd=scope.on&&f?clamp(f.specialCd/SCOPE_CD,0,1):0;
+  var key=show+"|"+scope.on+"|"+Math.round(cd*30);
+  if(key===scopeKey)return;
+  scopeKey=key;
+  scopeBtn.style.display=show?"flex":"none";
+  scopeBtn.classList.toggle("on",scope.on);
+  scopeBtn.setAttribute("aria-pressed",String(scope.on));
+  scopeView.style.display=scope.on?"block":"none";
+  scopeView.lastChild.firstChild.style.width=Math.round((1-cd)*100)+"%";
+  scopeView.lastChild.style.opacity=cd>0?"1":"0";
+}
+(function(){
+  var css=document.createElement("style");
+  css.textContent=[
+    "#btnScope{display:none;right:calc(env(safe-area-inset-right,0px) + 24px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 164px);width:46px;height:46px}",
+    "@media (max-height:520px){#btnScope{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 148px);width:44px;height:44px}}",
+    "#scopeView{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden;",
+    "background:radial-gradient(circle at 50% 50%,transparent 0,transparent 43vmin,rgba(0,0,0,.9) calc(43vmin + 2px),rgba(0,0,0,.93) 100%)}",
+    "#scopeView i{position:absolute;left:50%;top:50%;background:rgba(0,0,0,.85);box-shadow:0 0 1px rgba(255,255,255,.7)}",
+    "#scopeView .h{width:86vmin;height:1px;margin:0 0 0 -43vmin;-webkit-mask:linear-gradient(90deg,#000 46%,transparent 46% 54%,#000 54%);mask:linear-gradient(90deg,#000 46%,transparent 46% 54%,#000 54%)}",
+    "#scopeView .v{width:1px;height:86vmin;margin:-43vmin 0 0;-webkit-mask:linear-gradient(#000 46%,transparent 46% 54%,#000 54%);mask:linear-gradient(#000 46%,transparent 46% 54%,#000 54%)}",
+    "#scopeView .c{width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#ff3b2f;box-shadow:0 0 4px #ff3b2f}",
+    "#scopeView b{position:absolute;left:50%;top:calc(50% + 22px);width:70px;height:3px;margin-left:-35px;background:rgba(0,0,0,.55);border-radius:2px;overflow:hidden}",
+    "#scopeView b i{position:static;display:block;height:100%;background:#80e0ff;box-shadow:none}"
+  ].join("");
+  document.head.appendChild(css);
+  scopeView=document.createElement("div");scopeView.id="scopeView";
+  scopeView.innerHTML='<i class="h"></i><i class="v"></i><i class="c"></i><b><i></i></b>';
+  $("hud").insertBefore(scopeView,$("hud").firstChild);
+  scopeBtn=document.createElement("button");scopeBtn.type="button";scopeBtn.className="abtn";scopeBtn.id="btnScope";
+  scopeBtn.setAttribute("aria-label","スコープ（覗く／戻る）");
+  scopeBtn.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>';
+  scopeBtn.addEventListener("pointerdown",function(e){e.preventDefault();e.stopPropagation();audio();scopeToggle();});
+  $("touch").appendChild(scopeBtn);
+  window.addEventListener("keydown",function(e){if(e.code==="KeyZ"&&!e.repeat&&(game.mode==="battle"||game.mode==="count"))scopeToggle();});
+  setInterval(scopeSync,80);
+})();
+window.__scope={state:function(){return {on:scope.on,view:game.viewMode,fov:camera.fov};},toggle:scopeToggle};
+/*V6_sniper_END*/
+/*V6_rules_BEGIN*/
+/* ================= ルールは横に送る大きなカード ================= */
+(function(){
+  var bar=$("rulesBar"),menu=$("menu"),nav=document.createElement("div");
+  if(!bar||!menu)return;
+  nav.id="rulesNav";
+  nav.innerHTML='<b>ルール</b><span>左右にスワイプ</span><button type="button" aria-label="前のルール項目">‹</button><button type="button" aria-label="次のルール項目">›</button>';
+  menu.insertBefore(nav,bar);
+  var prev=nav.querySelectorAll("button")[0],next=nav.querySelectorAll("button")[1];
+  function sync(){
+    prev.disabled=bar.scrollLeft<4;
+    next.disabled=bar.scrollLeft>bar.scrollWidth-bar.clientWidth-4;
+  }
+  function move(d){
+    var c=bar.querySelector(".optRow");if(!c)return;
+    var w=c.getBoundingClientRect().width+8,n=Math.max(1,Math.floor(bar.clientWidth/w));
+    bar.scrollBy({left:d*w*n,behavior:"smooth"});
+  }
+  prev.addEventListener("click",function(){audio();SFX.select();move(-1);});
+  next.addEventListener("click",function(){audio();SFX.select();move(1);});
+  bar.addEventListener("scroll",sync,{passive:true});
+  /* 開閉・画面の回転・隠れていた画面が出た時に矢印の状態を取り直す */
+  new ResizeObserver(sync).observe(bar);
+  var css=document.createElement("style");
+  css.textContent=[
+    /* 閉じている時の下の帯も、指で押しやすい大きさに */
+    "#bottomBar #stageGrid .schip{min-height:42px;font-size:13.5px;padding:8px 14px 8px 12px}#bottomBar #rulesBtn{min-height:46px;font-size:15px}",
+    "#rulesNav{display:none;flex:none;align-items:center;gap:8px}",
+    "#menu:has(#rulesBar.open) #rulesNav{display:flex}",
+    "#rulesNav b{font-size:16px;font-weight:900;font-style:italic;letter-spacing:.12em;color:#ffd34d}",
+    "#rulesNav span{flex:1;font-size:12px;font-weight:800;color:#aeb7ca}",
+    "#rulesNav button{width:56px;height:38px;border:0;border-radius:8px;background:rgba(28,33,45,.96);color:#fff;font-size:26px;line-height:1;font-weight:900}",
+    "#rulesNav button:disabled{opacity:.3}",
+    "#rulesBar.open{flex-wrap:nowrap;align-items:stretch;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 10px;",
+    "touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:8px 10px}",
+    "#rulesBar .optRow{flex:0 0 min(258px,74vw);flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;",
+    "scroll-snap-align:start;background:rgba(22,26,37,.96);border-radius:10px;padding:8px}",
+    "#rulesBar .optRow:has(#diffSeg){flex-basis:min(330px,86vw)}",
+    "#rulesBar .optRow .lab{font-size:16px;letter-spacing:.08em;color:#fff;text-align:center}",
+    "#rulesBar .optRow .seg{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(50px,1fr);gap:5px;flex:1}",
+    "#rulesBar #modeSeg,#rulesBar #stockSeg{grid-template-columns:repeat(3,1fr)}",
+    "#rulesBar #diffSeg{grid-template-columns:repeat(3,1fr)}",
+    "#rulesBar .seg button,#rulesBar #diffSeg.wrap6 button{min-height:50px;min-width:0;padding:4px 3px;font-size:15px;line-height:1.25;white-space:normal;",
+    "clip-path:none;border-radius:8px;background:rgba(48,55,72,.95)}",
+    "#rulesBar .seg button.sel,#rulesBar #diffSeg.wrap6 button.sel{background:#ffd34d;color:#171106}",
+    "#rulesBar #diffSeg.wrap6 button{font-size:14px;white-space:nowrap;padding:4px 0}",
+    "#rulesBar .volWrap{display:flex;flex-direction:column;justify-content:space-between;gap:4px;flex:1}",
+    "#rulesBar .volWrap .volSlider{width:100%;height:34px;margin:0}",
+    "#rulesBar .volWrap .volVal{text-align:center;font-size:15px}",
+    "#rulesBar .volWrap .seg{flex:none;grid-auto-rows:50px}",
+    "@media (max-height:700px){#menu:has(#rulesBar.open) #rosterWrap{display:none}}",
+    /* 背の低い横画面は上が狭いので、小窓がルール欄に被らないよう畳む */
+    "@media (max-height:520px) and (orientation:landscape){#menu:has(#rulesBar.open) #detailCol,#menu:has(#rulesBar.open) #stagePreview,#menu:has(#rulesBar.open) #allBtn{display:none}}"
+  ].join("");
+  document.head.appendChild(css);
+  sync();
+})();
+/*V6_rules_END*/
 buildMenu();
 setupPreview();
 loadGLBModels();
